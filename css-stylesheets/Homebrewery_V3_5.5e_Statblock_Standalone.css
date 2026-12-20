@@ -1,0 +1,656 @@
+/* ====================================================================
+   HOMEBREWERY V3 — 5.5e (2024) STANDALONE MONOCHROMATIC STAT BLOCKS
+   V3.0 | 67 reference palettes × 4 tonal modes = 268 combinations
+   ====================================================================
+
+   SELF-CONTAINED STAT BLOCK MODULE
+   Contains complete layout, typography, frame, stats/vitals, ability
+   tables, section headers, text, rules, palettes and mode definitions.
+   No external Homebrewery PHB2024 stylesheet, global variables or
+   external font imports are required. Uses Homebrewery V3 native markup
+   and built-in fonts when available, with local system-font fallbacks.
+
+   IMPORT:
+   Place @import url("https://YOUR-HOST/Homebrewery_V3_5.5e_Statblock_Standalone.css");
+   at the beginning of the importing CSS (before ordinary declarations).
+   Or paste this complete module into the Style Editor.
+   Remove previous overlapping monster layout/color modules to avoid
+   unnecessary conflicts. Global page styles are intentionally untouched.
+
+   MARKDOWN:
+   {{monster,frame
+   ...
+   }}
+   {{monster,frame,sb-witcher-steel,sb-pastel
+   ...
+   }}
+   {{monster,frame,sb-wow-mage,sb-dark
+   ...
+   }}
+   {{monster,frame,sb-custom,--sb-base:#6F284E
+   ...
+   }}
+   {{monster,frame,wide,sb-custom,sb-dark,--sb-base:#285F6F
+   ...
+   }}
+
+   PAPER COLOR CONTRACT
+   Standard, sb-standard, sb-pastel, sb-intense, sb-custom: #FFFFFF.
+   sb-dark: #000000, including when combined with sb-custom or another
+   palette. Dark overrides any other tonal modifier.
+   Only the actual block background is locked; ability table cells,
+   headings, borders and separators retain their palette-specific hues.
+
+   All 67 reference palette names and values are unchanged. White Priest
+   and near-black BECMI Master use neutral gray pigments.
+   Attribution: layout adapted from the user-supplied 5.5e monster rules
+   (originally credited there to u/Gambatte, with local modifications).
+   Palette rules derived from the supplied reference images.
+
+   Specificity: .page .monster.monster intentionally scopes layout to
+   stat blocks while outranking ordinary page and monster styles.
+   Use only one palette class and preferably one tonal modifier.
+   ==================================================================== */
+
+/* --------------------------------------------------------------------
+   1. COMPLETE 5.5e STAT BLOCK LAYOUT
+   Default fallback reproduces the former unthemed stat block's table
+   colors, a black title, and readable gray secondary text.
+   All variables are local to the individual monster.
+   -------------------------------------------------------------------- */
+.page .monster.monster {
+  --sb-base: #888888;
+  --sb-pigment: color-mix(in srgb, var(--sb-base) 82%, #000);
+  --sb-paper: #FFFFFF;
+  --sb-body: #000000;
+  --sb-heading: #000000;
+  --sb-secondary: #595959;
+  --sb-border: #888888;
+  --sb-rule: #888888;
+  --sb-shadow: rgba(136, 136, 136, 0.5);
+  --sb-table-odd-label: #E8E2D6;
+  --sb-table-odd-value: #D9D0CA;
+  --sb-table-even-label: #D2D6CE;
+  --sb-table-even-value: #CBC6C8;
+  --sb-row-odd: var(--sb-table-odd-label);
+  --sb-row-even: var(--sb-table-even-label);
+  --sb-font-body: ScalySansRemake, "Scaly Sans", "Trebuchet MS", Arial, sans-serif;
+  --sb-font-heading: ScalySansSmallCapsRemake, ScalySansRemake, "Trebuchet MS", Arial, sans-serif;
+
+  /* Compatibility aliases from the previous 5.5e layout. */
+  --MonsterBackground: var(--sb-paper);
+  --Monster_Table_Yellow: var(--sb-table-odd-label);
+  --Monster_Table_Red: var(--sb-table-odd-value);
+  --Monster_Table_Green: var(--sb-table-even-label);
+  --Monster_Table_Purple: var(--sb-table-even-value);
+  --Table_Color_White: var(--sb-row-even);
+  --Table_Color_Blue: var(--sb-row-odd);
+  --Light_Gray: var(--sb-secondary);
+  --New_Dark_Red: var(--sb-heading);
+  --New_Gold: var(--sb-rule);
+
+  display: block;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  margin: 0 0 3mm;
+  padding: 8px;
+  min-width: 0;
+  columns: auto;
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+
+  /* Neutralize stock parchment and decorative background graphics. */
+  background: #FFFFFF !important;
+  border: none;
+  border-image: none;
+  border-radius: 0;
+  box-shadow: none;
+
+  color: var(--sb-body);
+  font-family: var(--sb-font-body);
+  font-size: 3.1mm;
+  font-weight: normal;
+  line-height: 1.2;
+  text-align: left;
+  text-shadow: none;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+/* Framed stat blocks — original compact double border, rounded corners,
+   and approximately 105% width; synchronized with -8px side margins. */
+.page .monster.monster.frame {
+  box-sizing: border-box;
+  padding: 10px 8px;
+  margin: 0 -8px 3mm;
+  width: calc(100% + 16px);
+  max-width: none;
+  border: 3.5px double var(--sb-border);
+  border-image: none !important;
+  border-radius: 10px;
+  box-shadow: 2px 2px 5px var(--sb-shadow);
+}
+
+/* Suppress any inherited ornamental frame pseudo-elements. */
+.page .monster.monster::before,
+.page .monster.monster::after {
+  content: none;
+  background: none;
+  border: none;
+}
+
+/* Wide stat blocks span the document's columns; the content flows in
+   two columns beneath the full-width name and creature descriptor. */
+.page .monster.monster.wide {
+  column-span: all;
+  column-count: 2;
+  column-gap: 16px;
+  column-fill: balance;
+}
+.page .monster.monster.wide > h2,
+.page .monster.monster.wide > h2 + p {
+  column-span: all;
+}
+
+/* Paragraphs and lists. Explicit local colors prevent later global
+   page styles from producing black text in a black stat block. */
+.page .monster.monster p,
+.page .monster.monster li,
+.page .monster.monster dt,
+.page .monster.monster dd {
+  color: var(--sb-body);
+  font-family: var(--sb-font-body);
+  font-size: inherit;
+  line-height: inherit;
+  text-indent: 0;
+  text-shadow: none;
+}
+.page .monster.monster p {
+  margin: 0 0 3px;
+  padding: 0;
+}
+.page .monster.monster p + p { text-indent: 0; }
+.page .monster.monster ul,
+.page .monster.monster ol {
+  margin: 3px 0 5px;
+  padding-inline-start: 1.2em;
+}
+.page .monster.monster li { margin: 0 0 2px; }
+.page .monster.monster strong,
+.page .monster.monster b {
+  color: inherit;
+  font-weight: bold;
+}
+.page .monster.monster em,
+.page .monster.monster i {
+  color: inherit;
+  font-style: italic;
+}
+.page .monster.monster a {
+  color: var(--sb-heading);
+  font-weight: bold;
+  text-decoration: none;
+}
+.page .monster.monster a:hover { text-decoration: underline; }
+
+/* Creature name and descriptor. */
+.page .monster.monster h2 {
+  column-span: all;
+  margin: 0 0 3px;
+  padding: 0 0 2px;
+  border: 0;
+  border-bottom: 1.5px solid var(--sb-rule);
+  color: var(--sb-heading);
+  font-family: var(--sb-font-heading);
+  font-size: 5.1mm;
+  font-weight: bold;
+  font-variant: small-caps;
+  line-height: 1.08;
+  letter-spacing: -0.15mm;
+  text-align: left;
+  text-shadow: none;
+  -webkit-text-stroke: 0.1px var(--sb-heading);
+  break-after: avoid;
+}
+.page .monster.monster h2 + p {
+  margin: 0 0 5px;
+  padding: 0;
+  color: var(--sb-secondary);
+  font-size: inherit;
+  font-style: italic;
+  font-variant: normal;
+  text-indent: 0;
+  line-height: 1.2;
+  break-after: avoid;
+}
+
+/* Traits, Actions, Bonus Actions, Reactions, Legendary Actions, etc. */
+.page .monster.monster h3,
+.page .monster.monster h4,
+.page .monster.monster h5 {
+  margin: 9px 0 3px;
+  padding: 0 0 2px;
+  color: var(--sb-heading);
+  font-family: var(--sb-font-heading);
+  font-variant: small-caps;
+  font-weight: bold;
+  font-size: 3.7mm;
+  letter-spacing: 0;
+  line-height: 1.12;
+  border: 0;
+  border-bottom: 1.5px solid var(--sb-rule);
+  -webkit-text-stroke: 0.1px var(--sb-heading);
+  text-shadow: none;
+  text-indent: 0;
+  break-after: avoid;
+}
+.page .monster.monster h3:first-of-type { margin-top: 14px; }
+.page .monster.monster h4 { font-size: 3.5mm; }
+.page .monster.monster h5 { font-size: 3.2mm; }
+.page .monster.monster hr {
+  width: 100%;
+  height: 1.5px;
+  margin: 5px 0;
+  visibility: visible;
+  border: none;
+  background: var(--sb-rule);
+  opacity: 0.65;
+}
+
+/* 5.5e stats markup. The .stats panel has no fill of its own; its
+   body shows the fixed white/black paper color of the parent block. */
+.page .monster.monster .block {
+  margin-top: 0;
+  min-width: 0;
+  background: transparent;
+  color: var(--sb-body);
+}
+.page .monster.monster .stats {
+  display: block;
+  margin: 5px 0 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--sb-body);
+  min-width: 0;
+  break-inside: avoid;
+}
+.page .monster.monster .stats p {
+  margin: 0 0 2px;
+  padding: 0;
+}
+/* Vitals: AC/Initiative/HP/Speed, two side-by-side columns. */
+.page .monster.monster .stats .vitals {
+  columns: 2;
+  column-gap: 8px;
+  column-fill: balance;
+  margin: 0 0 3px;
+  padding: 0;
+  background: transparent;
+  color: var(--sb-body);
+  break-inside: avoid;
+}
+.page .monster.monster .stats .vitals p {
+  break-inside: avoid;
+  margin: 0 0 2px;
+}
+
+/* Generic tables inside stat blocks only (spell lists, actions, etc.). */
+.page .monster.monster table {
+  width: 100%;
+  margin: 4px 0;
+  padding: 0;
+  color: var(--sb-body);
+  font-family: var(--sb-font-body);
+  font-size: inherit;
+  line-height: 1.15;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: none;
+  background: transparent;
+}
+.page .monster.monster table thead,
+.page .monster.monster table tbody { background: transparent; }
+.page .monster.monster table th {
+  color: var(--sb-secondary);
+  background: transparent;
+  font-weight: bold;
+  text-shadow: none;
+}
+.page .monster.monster table tbody tr {
+  background: var(--sb-row-even);
+}
+.page .monster.monster table tbody tr:nth-of-type(odd) {
+  background: var(--sb-row-odd);
+}
+.page .monster.monster table th,
+.page .monster.monster table td {
+  box-sizing: border-box;
+  border: none;
+  padding: 0.7mm;
+  vertical-align: middle;
+}
+.page .monster.monster table td {
+  color: var(--sb-body);
+  background: transparent;
+}
+
+/* 2024 ability scores: three separate 4-column tables, each with
+   two rows (STR/DEX, CON/INT, WIS/CHA), labeled Mod and Save.
+   Grid replaces relying on inherited generic table/column CSS. */
+.page .monster.monster .stats .tables {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 5px;
+  columns: auto;
+  margin: 2px 0 6px;
+  padding: 0;
+  background: transparent;
+  break-inside: avoid;
+}
+.page .monster.monster .stats .tables table {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0 1.5px;
+  font-size: 2.65mm;
+  line-height: 1.1;
+  background: transparent;
+  color: var(--sb-body);
+  break-inside: avoid;
+}
+.page .monster.monster .stats .tables table th {
+  position: static;
+  top: auto;
+  padding: 0 1px 1px;
+  color: var(--sb-secondary);
+  background: transparent;
+  font-weight: normal;
+  font-size: 8px;
+  line-height: 1.1;
+  letter-spacing: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+.page .monster.monster .stats .tables table th:nth-of-type(1) { width: 28%; }
+.page .monster.monster .stats .tables table th:nth-of-type(2) { width: 21%; }
+.page .monster.monster .stats .tables table th:nth-of-type(3) { width: 25%; }
+.page .monster.monster .stats .tables table th:nth-of-type(4) { width: 26%; }
+.page .monster.monster .stats .tables table tbody tr {
+  background: transparent;
+}
+.page .monster.monster .stats .tables table td {
+  padding: 2px 1px;
+  text-align: center;
+  color: var(--sb-body);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.page .monster.monster .stats .tables table tbody tr:nth-of-type(odd) td {
+  background: var(--sb-table-odd-value);
+}
+.page .monster.monster .stats .tables table tbody tr:nth-of-type(odd) td:nth-of-type(-n+2) {
+  background: var(--sb-table-odd-label);
+  font-weight: bold;
+  font-variant: small-caps;
+}
+.page .monster.monster .stats .tables table tbody tr:nth-of-type(even) td {
+  background: var(--sb-table-even-value);
+}
+.page .monster.monster .stats .tables table tbody tr:nth-of-type(even) td:nth-of-type(-n+2) {
+  background: var(--sb-table-even-label);
+  font-weight: bold;
+  font-variant: small-caps;
+}
+.page .monster.monster .stats .tables table td:first-child {
+  text-align: left;
+  padding-left: 3px;
+}
+
+/* --------------------------------------------------------------------
+   2. MONOCHROMATIC STANDARD COLOR CALCULATIONS
+   The uncolored fallback above is left intact. Any palette or mode
+   class activates the monochrome calculations. Mode-only blocks use
+   neutral gray; custom hues use an inline --sb-base.
+   -------------------------------------------------------------------- */
+.page .monster:is(
+  .sb-dnd-paladin,
+  .sb-dnd-barbarian,
+  .sb-dnd-bard,
+  .sb-dnd-ranger,
+  .sb-dnd-cleric,
+  .sb-dnd-druid,
+  .sb-dnd-rogue,
+  .sb-dnd-sorcerer,
+  .sb-dnd-fighter,
+  .sb-dnd-warlock,
+  .sb-dnd-monk,
+  .sb-dnd-wizard,
+  .sb-wow-mage,
+  .sb-wow-priest,
+  .sb-wow-warlock,
+  .sb-wow-druid,
+  .sb-wow-rogue,
+  .sb-wow-monk,
+  .sb-wow-demon-hunter,
+  .sb-wow-shaman,
+  .sb-wow-hunter,
+  .sb-wow-warrior,
+  .sb-wow-paladin,
+  .sb-wow-death-knight,
+  .sb-rainbow-blue,
+  .sb-rainbow-deep-blue,
+  .sb-rainbow-teal,
+  .sb-rainbow-lime,
+  .sb-rainbow-amber,
+  .sb-rainbow-orange,
+  .sb-rainbow-red,
+  .sb-rainbow-raspberry,
+  .sb-becmi-basic,
+  .sb-becmi-expert,
+  .sb-becmi-companion,
+  .sb-becmi-master,
+  .sb-becmi-immortals,
+  .sb-witcher-ocean,
+  .sb-witcher-burgundy,
+  .sb-witcher-ochre,
+  .sb-witcher-blood-red,
+  .sb-witcher-emerald,
+  .sb-witcher-violet,
+  .sb-witcher-olive,
+  .sb-witcher-steel,
+  .sb-witcher-charcoal,
+  .sb-witcher-deep-violet,
+  .sb-neon-red,
+  .sb-neon-orange,
+  .sb-neon-yellow,
+  .sb-neon-acid-yellow,
+  .sb-neon-lime,
+  .sb-neon-mint,
+  .sb-neon-cyan,
+  .sb-neon-electric-blue,
+  .sb-neon-ultraviolet,
+  .sb-neon-magenta,
+  .sb-pastel-lemon,
+  .sb-pastel-peach,
+  .sb-pastel-rose,
+  .sb-pastel-orchid,
+  .sb-pastel-lavender,
+  .sb-pastel-periwinkle,
+  .sb-pastel-sky-blue,
+  .sb-pastel-ice-blue,
+  .sb-pastel-mint,
+  .sb-pastel-spring-green,
+  .sb-custom,
+  .sb-standard,
+  .sb-pastel,
+  .sb-intense,
+  .sb-dark
+) {
+  --sb-pigment: color-mix(in srgb, var(--sb-base) 82%, #000);
+  --sb-paper: #FFFFFF;
+  --sb-body: color-mix(in srgb, var(--sb-pigment) 15%, #000);
+  --sb-heading: color-mix(in srgb, var(--sb-pigment) 52%, #000);
+  --sb-secondary: color-mix(in srgb, var(--sb-pigment) 48%, #000);
+  --sb-border: color-mix(in srgb, var(--sb-pigment) 82%, #000);
+  --sb-rule: color-mix(in srgb, var(--sb-pigment) 72%, #000);
+  --sb-shadow: color-mix(in srgb, var(--sb-pigment) 40%, transparent);
+  --sb-table-odd-label: color-mix(in srgb, var(--sb-pigment) 18%, #fff);
+  --sb-table-odd-value: color-mix(in srgb, var(--sb-pigment) 26%, #fff);
+  --sb-table-even-label: color-mix(in srgb, var(--sb-pigment) 24%, #fff);
+  --sb-table-even-value: color-mix(in srgb, var(--sb-pigment) 34%, #fff);
+  --sb-row-odd: var(--sb-table-odd-label);
+  --sb-row-even: var(--sb-table-even-label);
+
+}
+
+/* 3. PALETTES — exact sampled / printed reference colors */
+
+/* DND class palette */
+.page .monster.sb-dnd-paladin { --sb-base: #B6A058; } /* Paladin — Gold */
+.page .monster.sb-dnd-barbarian { --sb-base: #E9623D; } /* Barbarian — Orange-Rot */
+.page .monster.sb-dnd-bard { --sb-base: #AC6DAB; } /* Bard — Mauve */
+.page .monster.sb-dnd-ranger { --sb-base: #4F7F61; } /* Ranger — Waldgrün */
+.page .monster.sb-dnd-cleric { --sb-base: #90A2B3; } /* Cleric — Silberblau */
+.page .monster.sb-dnd-druid { --sb-base: #79853D; } /* Druid — Olivgrün */
+.page .monster.sb-dnd-rogue { --sb-base: #535653; } /* Rogue — Anthrazit */
+.page .monster.sb-dnd-sorcerer { --sb-base: #9B2D30; } /* Sorcerer — Karmesinrot */
+.page .monster.sb-dnd-fighter { --sb-base: #7E513C; } /* Fighter — Lederbraun */
+.page .monster.sb-dnd-warlock { --sb-base: #7C479B; } /* Warlock — Purpur */
+.page .monster.sb-dnd-monk { --sb-base: #4EA6C8; } /* Monk — Türkisblau */
+.page .monster.sb-dnd-wizard { --sb-base: #2551A2; } /* Wizard — Königsblau */
+
+/* WOW class palette */
+.page .monster.sb-wow-mage { --sb-base: #69CCF0; } /* Mage — Eisblau */
+.page .monster.sb-wow-priest { --sb-base: #FFFFFF; --sb-pigment: #858585; } /* Priest — Weiß / Grau */
+.page .monster.sb-wow-warlock { --sb-base: #9482C9; } /* Warlock — Lavendel */
+.page .monster.sb-wow-druid { --sb-base: #FF7D0A; } /* Druid — Orange */
+.page .monster.sb-wow-rogue { --sb-base: #FFF569; } /* Rogue — Gelb */
+.page .monster.sb-wow-monk { --sb-base: #00FF96; } /* Monk — Jadegrün */
+.page .monster.sb-wow-demon-hunter { --sb-base: #A330C9; } /* Demon Hunter — Dämonenviolett */
+.page .monster.sb-wow-shaman { --sb-base: #0070DE; } /* Shaman — Saphirblau */
+.page .monster.sb-wow-hunter { --sb-base: #ABD473; } /* Hunter — Lindgrün */
+.page .monster.sb-wow-warrior { --sb-base: #C79C6E; } /* Warrior — Bronzebraun */
+.page .monster.sb-wow-paladin { --sb-base: #F58CBA; } /* Paladin — Rosa */
+.page .monster.sb-wow-death-knight { --sb-base: #C41F3B; } /* Death Knight — Blutrot */
+
+/* RAINBOW class palette */
+.page .monster.sb-rainbow-blue { --sb-base: #448AFF; } /* Blue — Blau */
+.page .monster.sb-rainbow-deep-blue { --sb-base: #1465C0; } /* Deep Blue — Tiefblau */
+.page .monster.sb-rainbow-teal { --sb-base: #009688; } /* Teal — Petrol */
+.page .monster.sb-rainbow-lime { --sb-base: #8CC249; } /* Lime — Lindgrün */
+.page .monster.sb-rainbow-amber { --sb-base: #FFC107; } /* Amber — Bernsteingelb */
+.page .monster.sb-rainbow-orange { --sb-base: #FF9800; } /* Orange — Orange */
+.page .monster.sb-rainbow-red { --sb-base: #F54336; } /* Red — Rot */
+.page .monster.sb-rainbow-raspberry { --sb-base: #AC1457; } /* Raspberry — Himbeerrot */
+
+/* BECMI class palette */
+.page .monster.sb-becmi-basic { --sb-base: #D30411; } /* Basic — Rot */
+.page .monster.sb-becmi-expert { --sb-base: #0C4CA8; } /* Expert — Blau */
+.page .monster.sb-becmi-companion { --sb-base: #387470; } /* Companion — Blaugrün */
+.page .monster.sb-becmi-master { --sb-base: #010101; --sb-pigment: #444444; } /* Master — Schwarz */
+.page .monster.sb-becmi-immortals { --sb-base: #9D8F83; } /* Immortals — Taupe */
+
+/* WITCHER class palette */
+.page .monster.sb-witcher-ocean { --sb-base: #0070A2; } /* Ocean — Ozeanblau */
+.page .monster.sb-witcher-burgundy { --sb-base: #A10044; } /* Burgundy — Burgunderrot */
+.page .monster.sb-witcher-ochre { --sb-base: #81631E; } /* Ochre — Ocker */
+.page .monster.sb-witcher-blood-red { --sb-base: #A20003; } /* Blood Red — Blutrot */
+.page .monster.sb-witcher-emerald { --sb-base: #00882D; } /* Emerald — Smaragdgrün */
+.page .monster.sb-witcher-violet { --sb-base: #5300A2; } /* Violet — Violett */
+.page .monster.sb-witcher-olive { --sb-base: #515426; } /* Olive — Dunkles Oliv */
+.page .monster.sb-witcher-steel { --sb-base: #A0AFB3; } /* Steel — Stahlgrau */
+.page .monster.sb-witcher-charcoal { --sb-base: #333333; } /* Charcoal — Anthrazit */
+.page .monster.sb-witcher-deep-violet { --sb-base: #5300A0; } /* Deep Violet — Tiefviolett */
+
+/* NEON class palette */
+.page .monster.sb-neon-red { --sb-base: #FF0100; } /* Red — Neonrot */
+.page .monster.sb-neon-orange { --sb-base: #FF8801; } /* Orange — Neonorange */
+.page .monster.sb-neon-yellow { --sb-base: #FFD301; } /* Yellow — Neongelb */
+.page .monster.sb-neon-acid-yellow { --sb-base: #DFFF0A; } /* Acid Yellow — Schwefelgelb */
+.page .monster.sb-neon-lime { --sb-base: #A1FF09; } /* Lime — Neonlimette */
+.page .monster.sb-neon-mint { --sb-base: #0AFE9A; } /* Mint — Neonmint */
+.page .monster.sb-neon-cyan { --sb-base: #0AEFFF; } /* Cyan — Neoncyan */
+.page .monster.sb-neon-electric-blue { --sb-base: #137DF4; } /* Electric Blue — Elektroblau */
+.page .monster.sb-neon-ultraviolet { --sb-base: #590AFF; } /* Ultraviolet — Neonviolett */
+.page .monster.sb-neon-magenta { --sb-base: #BD0BFF; } /* Magenta — Neonmagenta */
+
+/* PASTEL class palette */
+.page .monster.sb-pastel-lemon { --sb-base: #FBF9CC; } /* Lemon — Pastellgelb */
+.page .monster.sb-pastel-peach { --sb-base: #FCE4CF; } /* Peach — Pfirsich */
+.page .monster.sb-pastel-rose { --sb-base: #FFD0D2; } /* Rose — Rosé */
+.page .monster.sb-pastel-orchid { --sb-base: #F2C1E8; } /* Orchid — Orchideenrosa */
+.page .monster.sb-pastel-lavender { --sb-base: #CFBBF1; } /* Lavender — Lavendel */
+.page .monster.sb-pastel-periwinkle { --sb-base: #A3C5F3; } /* Periwinkle — Pastellblau */
+.page .monster.sb-pastel-sky-blue { --sb-base: #8FDBF3; } /* Sky Blue — Himmelblau */
+.page .monster.sb-pastel-ice-blue { --sb-base: #8FEDF6; } /* Ice Blue — Eisblau */
+.page .monster.sb-pastel-mint { --sb-base: #99F5E1; } /* Mint — Mint */
+.page .monster.sb-pastel-spring-green { --sb-base: #B9FBC0; } /* Spring Green — Frühlingsgrün */
+
+/* 4. TONAL MODIFIERS
+   Standard is the base mode; no extra class is needed.
+   These rules intentionally follow the palette declarations. */
+
+/* PASTEL — pure white paper, subtle alternating cells. */
+.page .monster.sb-pastel {
+  --sb-paper: #FFFFFF;
+  --sb-border: color-mix(in srgb, var(--sb-pigment) 75%, #000);
+  --sb-rule: color-mix(in srgb, var(--sb-pigment) 65%, #000);
+  --sb-table-odd-label: color-mix(in srgb, var(--sb-pigment) 8%, #fff);
+  --sb-table-odd-value: color-mix(in srgb, var(--sb-pigment) 15%, #fff);
+  --sb-table-even-label: color-mix(in srgb, var(--sb-pigment) 12%, #fff);
+  --sb-table-even-value: color-mix(in srgb, var(--sb-pigment) 21%, #fff);
+}
+
+/* INTENSE — pure white paper, stronger cell contrast. */
+.page .monster.sb-intense {
+  --sb-paper: #FFFFFF;
+  --sb-border: color-mix(in srgb, var(--sb-pigment) 72%, #000);
+  --sb-rule: color-mix(in srgb, var(--sb-pigment) 64%, #000);
+  --sb-table-odd-label: color-mix(in srgb, var(--sb-pigment) 30%, #fff);
+  --sb-table-odd-value: color-mix(in srgb, var(--sb-pigment) 46%, #fff);
+  --sb-table-even-label: color-mix(in srgb, var(--sb-pigment) 39%, #fff);
+  --sb-table-even-value: color-mix(in srgb, var(--sb-pigment) 54%, #fff);
+}
+
+/* DARK — all main text is light; suitable for on-screen reading.
+   Higher ink/toner usage expected when printing. */
+.page .monster.sb-dark {
+  --sb-paper: #000000;
+  --sb-body: color-mix(in srgb, var(--sb-pigment) 4%, #fff);
+  --sb-heading: color-mix(in srgb, var(--sb-pigment) 25%, #fff);
+  --sb-secondary: color-mix(in srgb, var(--sb-pigment) 18%, #fff);
+  --sb-border: color-mix(in srgb, var(--sb-pigment) 48%, #fff);
+  --sb-rule: color-mix(in srgb, var(--sb-pigment) 44%, #fff);
+  --sb-shadow: color-mix(in srgb, #000 45%, transparent);
+  --sb-table-odd-label: color-mix(in srgb, var(--sb-pigment) 37%, #000);
+  --sb-table-odd-value: color-mix(in srgb, var(--sb-pigment) 51%, #000);
+  --sb-table-even-label: color-mix(in srgb, var(--sb-pigment) 44%, #000);
+  --sb-table-even-value: color-mix(in srgb, var(--sb-pigment) 58%, #000);
+}
+
+/* --------------------------------------------------------------------
+   5. FIXED BACKGROUND / DARK PRIORITY
+   The actual background is literal black or white, not a tint.
+   The !important is limited to the block background so a later normal
+   background shorthand in another stylesheet cannot reapply parchment.
+   The frame and unframed/wide variants share this same rule.
+   -------------------------------------------------------------------- */
+.page .monster.monster.sb-dark {
+  background: #000000 !important;
+}
+
+/* Custom example:
+   {{monster,frame,sb-custom,--sb-base:#6F284E
+   ...
+   }}
+   For a custom near-black pigment, #444444 gives visible dark cell
+   gradations; for pure white use sb-wow-priest if desired.
+   No global :root variables or additional CSS files are needed.
+   ==================================================================== */
