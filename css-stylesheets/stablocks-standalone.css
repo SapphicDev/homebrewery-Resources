@@ -59,8 +59,8 @@
    All variables are local to the individual monster.
    -------------------------------------------------------------------- */
 .page{
-  padding: 0.75cm 0.75cm 0.5cm 0.75cm;
-  column-gap: 0.75cm;
+  padding: 0.75cm 0.75cm 0.5cm 0.75cm !important;
+  column-gap: 0.75cm !important;
 }
 
 
