@@ -58,6 +58,12 @@
    colors, a black title, and readable gray secondary text.
    All variables are local to the individual monster.
    -------------------------------------------------------------------- */
+.page{
+  padding: 0.75cm 0.75cm 0.5cm 0.75cm;
+  column-gap: 0.75cm;
+}
+
+
 .page .monster.monster {
   --sb-base: #888888;
   --sb-pigment: color-mix(in srgb, var(--sb-base) 82%, #000);
