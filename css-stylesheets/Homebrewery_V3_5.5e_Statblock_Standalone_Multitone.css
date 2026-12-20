@@ -1,0 +1,1062 @@
+/* ====================================================================
+   HOMEBREWERY V3 — 5.5e (2024) STANDALONE MONOCHROME & MULTITONE STAT BLOCKS
+   V4.0 | 33 monochrome + 16 multitone palettes × 4 modes = 196 combinations
+   ====================================================================
+
+   SELF-CONTAINED STAT BLOCK MODULE
+   Contains complete layout, typography, frame, stats/vitals, ability
+   tables, section headers, text, rules, palettes and mode definitions.
+   No external Homebrewery PHB2024 stylesheet, global variables or
+   external font imports are required. Uses Homebrewery V3 native markup
+   and built-in fonts when available, with local system-font fallbacks.
+
+   IMPORT:
+   Place @import url("https://YOUR-HOST/Homebrewery_V3_5.5e_Statblock_Standalone_Multitone.css");
+   at the beginning of the importing CSS (before ordinary declarations).
+   Or paste this complete module into the Style Editor.
+   Remove previous overlapping monster layout/color modules to avoid
+   unnecessary conflicts. Global page styles are intentionally untouched.
+
+   MARKDOWN:
+   {{monster,frame
+   ...
+   }}
+   {{monster,frame,sb-witcher-steel,sb-pastel
+   ...
+   }}
+   {{monster,frame,sb-witcher-ocean,sb-dark
+   ...
+   }}
+   {{monster,frame,sb-custom,--sb-base:#6F284E
+   ...
+   }}
+   {{monster,frame,wide,sb-custom,sb-dark,--sb-base:#285F6F
+   ...
+   }}
+
+   PAPER COLOR CONTRACT
+   Standard, sb-standard, sb-pastel, sb-intense, sb-custom: #FFFFFF.
+   sb-dark: #000000, including when combined with sb-custom or another
+   palette. Dark overrides any other tonal modifier.
+   Only the actual block background is locked; ability table cells,
+   headings, borders and separators retain their palette-specific hues.
+
+   All 33 retained monochrome palette names and values are unchanged.
+   16 new designed multitone presets plus unrestricted custom hues.
+   Multi presets support every existing tonal modifier.
+   Use sb-multitone for custom role colors; see Section 6 below.
+   Near-black BECMI Master uses a neutral gray pigment.
+   Attribution: layout adapted from the user-supplied 5.5e monster rules
+   (originally credited there to u/Gambatte, with local modifications).
+   Palette rules derived from the supplied reference images.
+
+   Specificity: .page .monster.monster intentionally scopes layout to
+   stat blocks while outranking ordinary page and monster styles.
+   Use one named palette and preferably one tonal modifier.
+   A monochrome palette may be combined with sb-multitone as a base.
+   ==================================================================== */
+
+/* --------------------------------------------------------------------
+   1. COMPLETE 5.5e STAT BLOCK LAYOUT
+   Default fallback reproduces the former unthemed stat block's table
+   colors, a black title, and readable gray secondary text.
+   All variables are local to the individual monster.
+   -------------------------------------------------------------------- */
+.page .monster.monster {
+  --sb-base: #888888;
+  --sb-pigment: color-mix(in srgb, var(--sb-base) 82%, #000);
+  --sb-paper: #FFFFFF;
+  --sb-body: #000000;
+  --sb-heading: #000000;
+  --sb-secondary: #595959;
+  --sb-border: #888888;
+  --sb-rule: #888888;
+  --sb-shadow: rgba(136, 136, 136, 0.5);
+  --sb-table-odd-label: #E8E2D6;
+  --sb-table-odd-value: #D9D0CA;
+  --sb-table-even-label: #D2D6CE;
+  --sb-table-even-value: #CBC6C8;
+  --sb-row-odd: var(--sb-table-odd-label);
+  --sb-row-even: var(--sb-table-even-label);
+  --sb-font-body: ScalySansRemake, "Scaly Sans", "Trebuchet MS", Arial, sans-serif;
+  --sb-font-heading: ScalySansSmallCapsRemake, ScalySansRemake, "Trebuchet MS", Arial, sans-serif;
+
+  /* Compatibility aliases from the previous 5.5e layout. */
+  --MonsterBackground: var(--sb-paper);
+  --Monster_Table_Yellow: var(--sb-table-odd-label);
+  --Monster_Table_Red: var(--sb-table-odd-value);
+  --Monster_Table_Green: var(--sb-table-even-label);
+  --Monster_Table_Purple: var(--sb-table-even-value);
+  --Table_Color_White: var(--sb-row-even);
+  --Table_Color_Blue: var(--sb-row-odd);
+  --Light_Gray: var(--sb-secondary);
+  --New_Dark_Red: var(--sb-heading);
+  --New_Gold: var(--sb-rule);
+
+  display: block;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  margin: 0 0 3mm;
+  padding: 8px;
+  min-width: 0;
+  columns: auto;
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+
+  /* Neutralize stock parchment and decorative background graphics. */
+  background: #FFFFFF !important;
+  border: none;
+  border-image: none;
+  border-radius: 0;
+  box-shadow: none;
+
+  color: var(--sb-body);
+  font-family: var(--sb-font-body);
+  font-size: 3.1mm;
+  font-weight: normal;
+  line-height: 1.2;
+  text-align: left;
+  text-shadow: none;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+/* Framed stat blocks — original compact double border, rounded corners,
+   and approximately 105% width; synchronized with -8px side margins. */
+.page .monster.monster.frame {
+  box-sizing: border-box;
+  padding: 10px 8px;
+  margin: 0 -8px 3mm;
+  width: calc(100% + 16px);
+  max-width: none;
+  border: 3.5px double var(--sb-border);
+  border-image: none !important;
+  border-radius: 10px;
+  box-shadow: 2px 2px 5px var(--sb-shadow);
+}
+
+/* Suppress any inherited ornamental frame pseudo-elements. */
+.page .monster.monster::before,
+.page .monster.monster::after {
+  content: none;
+  background: none;
+  border: none;
+}
+
+/* Wide stat blocks span the document's columns; the content flows in
+   two columns beneath the full-width name and creature descriptor. */
+.page .monster.monster.wide {
+  column-span: all;
+  column-count: 2;
+  column-gap: 16px;
+  column-fill: balance;
+}
+.page .monster.monster.wide > h2,
+.page .monster.monster.wide > h2 + p {
+  column-span: all;
+}
+
+/* Paragraphs and lists. Explicit local colors prevent later global
+   page styles from producing black text in a black stat block. */
+.page .monster.monster p,
+.page .monster.monster li,
+.page .monster.monster dt,
+.page .monster.monster dd {
+  color: var(--sb-body);
+  font-family: var(--sb-font-body);
+  font-size: inherit;
+  line-height: inherit;
+  text-indent: 0;
+  text-shadow: none;
+}
+.page .monster.monster p {
+  margin: 0 0 3px;
+  padding: 0;
+}
+.page .monster.monster p + p { text-indent: 0; }
+.page .monster.monster ul,
+.page .monster.monster ol {
+  margin: 3px 0 5px;
+  padding-inline-start: 1.2em;
+}
+.page .monster.monster li { margin: 0 0 2px; }
+.page .monster.monster strong,
+.page .monster.monster b {
+  color: inherit;
+  font-weight: bold;
+}
+.page .monster.monster em,
+.page .monster.monster i {
+  color: inherit;
+  font-style: italic;
+}
+.page .monster.monster a {
+  color: var(--sb-heading);
+  font-weight: bold;
+  text-decoration: none;
+}
+.page .monster.monster a:hover { text-decoration: underline; }
+
+/* Creature name and descriptor. */
+.page .monster.monster h2 {
+  column-span: all;
+  margin: 0 0 3px;
+  padding: 0 0 2px;
+  border: 0;
+  border-bottom: 1.5px solid var(--sb-rule);
+  color: var(--sb-heading);
+  font-family: var(--sb-font-heading);
+  font-size: 5.1mm;
+  font-weight: bold;
+  font-variant: small-caps;
+  line-height: 1.08;
+  letter-spacing: -0.15mm;
+  text-align: left;
+  text-shadow: none;
+  -webkit-text-stroke: 0.1px var(--sb-heading);
+  break-after: avoid;
+}
+.page .monster.monster h2 + p {
+  margin: 0 0 5px;
+  padding: 0;
+  color: var(--sb-secondary);
+  font-size: inherit;
+  font-style: italic;
+  font-variant: normal;
+  text-indent: 0;
+  line-height: 1.2;
+  break-after: avoid;
+}
+
+/* Traits, Actions, Bonus Actions, Reactions, Legendary Actions, etc. */
+.page .monster.monster h3,
+.page .monster.monster h4,
+.page .monster.monster h5 {
+  margin: 9px 0 3px;
+  padding: 0 0 2px;
+  color: var(--sb-heading);
+  font-family: var(--sb-font-heading);
+  font-variant: small-caps;
+  font-weight: bold;
+  font-size: 3.7mm;
+  letter-spacing: 0;
+  line-height: 1.12;
+  border: 0;
+  border-bottom: 1.5px solid var(--sb-rule);
+  -webkit-text-stroke: 0.1px var(--sb-heading);
+  text-shadow: none;
+  text-indent: 0;
+  break-after: avoid;
+}
+.page .monster.monster h3:first-of-type { margin-top: 14px; }
+.page .monster.monster h4 { font-size: 3.5mm; }
+.page .monster.monster h5 { font-size: 3.2mm; }
+.page .monster.monster hr {
+  width: 100%;
+  height: 1.5px;
+  margin: 5px 0;
+  visibility: visible;
+  border: none;
+  background: var(--sb-rule);
+  opacity: 0.65;
+}
+
+/* 5.5e stats markup. The .stats panel has no fill of its own; its
+   body shows the fixed white/black paper color of the parent block. */
+.page .monster.monster .block {
+  margin-top: 0;
+  min-width: 0;
+  background: transparent;
+  color: var(--sb-body);
+}
+.page .monster.monster .stats {
+  display: block;
+  margin: 5px 0 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--sb-body);
+  min-width: 0;
+  break-inside: avoid;
+}
+.page .monster.monster .stats p {
+  margin: 0 0 2px;
+  padding: 0;
+}
+/* Vitals: AC/Initiative/HP/Speed, two side-by-side columns. */
+.page .monster.monster .stats .vitals {
+  columns: 2;
+  column-gap: 8px;
+  column-fill: balance;
+  margin: 0 0 3px;
+  padding: 0;
+  background: transparent;
+  color: var(--sb-body);
+  break-inside: avoid;
+}
+.page .monster.monster .stats .vitals p {
+  break-inside: avoid;
+  margin: 0 0 2px;
+}
+
+/* Generic tables inside stat blocks only (spell lists, actions, etc.). */
+.page .monster.monster table {
+  width: 100%;
+  margin: 4px 0;
+  padding: 0;
+  color: var(--sb-body);
+  font-family: var(--sb-font-body);
+  font-size: inherit;
+  line-height: 1.15;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: none;
+  background: transparent;
+}
+.page .monster.monster table thead,
+.page .monster.monster table tbody { background: transparent; }
+.page .monster.monster table th {
+  color: var(--sb-secondary);
+  background: transparent;
+  font-weight: bold;
+  text-shadow: none;
+}
+.page .monster.monster table tbody tr {
+  background: var(--sb-row-even);
+}
+.page .monster.monster table tbody tr:nth-of-type(odd) {
+  background: var(--sb-row-odd);
+}
+.page .monster.monster table th,
+.page .monster.monster table td {
+  box-sizing: border-box;
+  border: none;
+  padding: 0.7mm;
+  vertical-align: middle;
+}
+.page .monster.monster table td {
+  color: var(--sb-body);
+  background: transparent;
+}
+
+/* 2024 ability scores: three separate 4-column tables, each with
+   two rows (STR/DEX, CON/INT, WIS/CHA), labeled Mod and Save.
+   Grid replaces relying on inherited generic table/column CSS. */
+.page .monster.monster .stats .tables {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 5px;
+  columns: auto;
+  margin: 2px 0 6px;
+  padding: 0;
+  background: transparent;
+  break-inside: avoid;
+}
+.page .monster.monster .stats .tables table {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0 1.5px;
+  font-size: 2.65mm;
+  line-height: 1.1;
+  background: transparent;
+  color: var(--sb-body);
+  break-inside: avoid;
+}
+.page .monster.monster .stats .tables table th {
+  position: static;
+  top: auto;
+  padding: 0 1px 1px;
+  color: var(--sb-secondary);
+  background: transparent;
+  font-weight: normal;
+  font-size: 8px;
+  line-height: 1.1;
+  letter-spacing: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+.page .monster.monster .stats .tables table th:nth-of-type(1) { width: 28%; }
+.page .monster.monster .stats .tables table th:nth-of-type(2) { width: 21%; }
+.page .monster.monster .stats .tables table th:nth-of-type(3) { width: 25%; }
+.page .monster.monster .stats .tables table th:nth-of-type(4) { width: 26%; }
+.page .monster.monster .stats .tables table tbody tr {
+  background: transparent;
+}
+.page .monster.monster .stats .tables table td {
+  padding: 2px 1px;
+  text-align: center;
+  color: var(--sb-body);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.page .monster.monster .stats .tables table tbody tr:nth-of-type(odd) td {
+  background: var(--sb-table-odd-value);
+}
+.page .monster.monster .stats .tables table tbody tr:nth-of-type(odd) td:nth-of-type(-n+2) {
+  background: var(--sb-table-odd-label);
+  font-weight: bold;
+  font-variant: small-caps;
+}
+.page .monster.monster .stats .tables table tbody tr:nth-of-type(even) td {
+  background: var(--sb-table-even-value);
+}
+.page .monster.monster .stats .tables table tbody tr:nth-of-type(even) td:nth-of-type(-n+2) {
+  background: var(--sb-table-even-label);
+  font-weight: bold;
+  font-variant: small-caps;
+}
+.page .monster.monster .stats .tables table td:first-child {
+  text-align: left;
+  padding-left: 3px;
+}
+
+/* --------------------------------------------------------------------
+   2. MONOCHROMATIC STANDARD COLOR CALCULATIONS
+   The uncolored fallback above is left intact. Any palette or mode
+   class activates the monochrome calculations. Mode-only blocks use
+   neutral gray; custom hues use an inline --sb-base.
+   -------------------------------------------------------------------- */
+.page .monster:is(
+  .sb-rainbow-blue,
+  .sb-rainbow-deep-blue,
+  .sb-rainbow-teal,
+  .sb-rainbow-lime,
+  .sb-rainbow-amber,
+  .sb-rainbow-orange,
+  .sb-rainbow-red,
+  .sb-rainbow-raspberry,
+  .sb-becmi-basic,
+  .sb-becmi-expert,
+  .sb-becmi-companion,
+  .sb-becmi-master,
+  .sb-becmi-immortals,
+  .sb-witcher-ocean,
+  .sb-witcher-burgundy,
+  .sb-witcher-ochre,
+  .sb-witcher-blood-red,
+  .sb-witcher-emerald,
+  .sb-witcher-violet,
+  .sb-witcher-olive,
+  .sb-witcher-steel,
+  .sb-witcher-charcoal,
+  .sb-witcher-deep-violet,
+  .sb-neon-red,
+  .sb-neon-orange,
+  .sb-neon-yellow,
+  .sb-neon-acid-yellow,
+  .sb-neon-lime,
+  .sb-neon-mint,
+  .sb-neon-cyan,
+  .sb-neon-electric-blue,
+  .sb-neon-ultraviolet,
+  .sb-neon-magenta,
+  .sb-multitone,
+  .sb-multi-silver-and-blood,
+  .sb-multi-gold-and-sapphire,
+  .sb-multi-arcane-frost,
+  .sb-multi-royal-concord,
+  .sb-multi-karameikan-eagle,
+  .sb-multi-crimson-choir,
+  .sb-multi-forest-warden,
+  .sb-multi-ember-and-ash,
+  .sb-multi-sun-and-moon,
+  .sb-multi-ocean-storm,
+  .sb-multi-venom-and-void,
+  .sb-multi-desert-mirage,
+  .sb-multi-autumn-hunt,
+  .sb-multi-steel-and-stone,
+  .sb-multi-prismatic,
+  .sb-multi-neon-signal,
+  .sb-custom,
+  .sb-standard,
+  .sb-pastel,
+  .sb-intense,
+  .sb-dark
+) {
+  --sb-pigment: color-mix(in srgb, var(--sb-base) 82%, #000);
+  --sb-paper: #FFFFFF;
+  --sb-body: color-mix(in srgb, var(--sb-pigment) 15%, #000);
+  --sb-heading: color-mix(in srgb, var(--sb-pigment) 52%, #000);
+  --sb-secondary: color-mix(in srgb, var(--sb-pigment) 48%, #000);
+  --sb-border: color-mix(in srgb, var(--sb-pigment) 82%, #000);
+  --sb-rule: color-mix(in srgb, var(--sb-pigment) 72%, #000);
+  --sb-shadow: color-mix(in srgb, var(--sb-pigment) 40%, transparent);
+  --sb-table-odd-label: color-mix(in srgb, var(--sb-pigment) 18%, #fff);
+  --sb-table-odd-value: color-mix(in srgb, var(--sb-pigment) 26%, #fff);
+  --sb-table-even-label: color-mix(in srgb, var(--sb-pigment) 24%, #fff);
+  --sb-table-even-value: color-mix(in srgb, var(--sb-pigment) 34%, #fff);
+  --sb-row-odd: var(--sb-table-odd-label);
+  --sb-row-even: var(--sb-table-even-label);
+
+}
+
+/* 3. PALETTES — exact sampled / printed reference colors */
+
+/* RAINBOW class palette */
+.page .monster.sb-rainbow-blue { --sb-base: #448AFF; } /* Blue — Blau */
+.page .monster.sb-rainbow-deep-blue { --sb-base: #1465C0; } /* Deep Blue — Tiefblau */
+.page .monster.sb-rainbow-teal { --sb-base: #009688; } /* Teal — Petrol */
+.page .monster.sb-rainbow-lime { --sb-base: #8CC249; } /* Lime — Lindgrün */
+.page .monster.sb-rainbow-amber { --sb-base: #FFC107; } /* Amber — Bernsteingelb */
+.page .monster.sb-rainbow-orange { --sb-base: #FF9800; } /* Orange — Orange */
+.page .monster.sb-rainbow-red { --sb-base: #F54336; } /* Red — Rot */
+.page .monster.sb-rainbow-raspberry { --sb-base: #AC1457; } /* Raspberry — Himbeerrot */
+
+/* BECMI class palette */
+.page .monster.sb-becmi-basic { --sb-base: #D30411; } /* Basic — Rot */
+.page .monster.sb-becmi-expert { --sb-base: #0C4CA8; } /* Expert — Blau */
+.page .monster.sb-becmi-companion { --sb-base: #387470; } /* Companion — Blaugrün */
+.page .monster.sb-becmi-master { --sb-base: #010101; --sb-pigment: #444444; } /* Master — Schwarz */
+.page .monster.sb-becmi-immortals { --sb-base: #9D8F83; } /* Immortals — Taupe */
+
+/* WITCHER class palette */
+.page .monster.sb-witcher-ocean { --sb-base: #0070A2; } /* Ocean — Ozeanblau */
+.page .monster.sb-witcher-burgundy { --sb-base: #A10044; } /* Burgundy — Burgunderrot */
+.page .monster.sb-witcher-ochre { --sb-base: #81631E; } /* Ochre — Ocker */
+.page .monster.sb-witcher-blood-red { --sb-base: #A20003; } /* Blood Red — Blutrot */
+.page .monster.sb-witcher-emerald { --sb-base: #00882D; } /* Emerald — Smaragdgrün */
+.page .monster.sb-witcher-violet { --sb-base: #5300A2; } /* Violet — Violett */
+.page .monster.sb-witcher-olive { --sb-base: #515426; } /* Olive — Dunkles Oliv */
+.page .monster.sb-witcher-steel { --sb-base: #A0AFB3; } /* Steel — Stahlgrau */
+.page .monster.sb-witcher-charcoal { --sb-base: #333333; } /* Charcoal — Anthrazit */
+.page .monster.sb-witcher-deep-violet { --sb-base: #5300A0; } /* Deep Violet — Tiefviolett */
+
+/* NEON class palette */
+.page .monster.sb-neon-red { --sb-base: #FF0100; } /* Red — Neonrot */
+.page .monster.sb-neon-orange { --sb-base: #FF8801; } /* Orange — Neonorange */
+.page .monster.sb-neon-yellow { --sb-base: #FFD301; } /* Yellow — Neongelb */
+.page .monster.sb-neon-acid-yellow { --sb-base: #DFFF0A; } /* Acid Yellow — Schwefelgelb */
+.page .monster.sb-neon-lime { --sb-base: #A1FF09; } /* Lime — Neonlimette */
+.page .monster.sb-neon-mint { --sb-base: #0AFE9A; } /* Mint — Neonmint */
+.page .monster.sb-neon-cyan { --sb-base: #0AEFFF; } /* Cyan — Neoncyan */
+.page .monster.sb-neon-electric-blue { --sb-base: #137DF4; } /* Electric Blue — Elektroblau */
+.page .monster.sb-neon-ultraviolet { --sb-base: #590AFF; } /* Ultraviolet — Neonviolett */
+.page .monster.sb-neon-magenta { --sb-base: #BD0BFF; } /* Magenta — Neonmagenta */
+
+/* 4. TONAL MODIFIERS
+   Standard is the base mode; no extra class is needed.
+   These rules intentionally follow the palette declarations. */
+
+/* PASTEL — pure white paper, subtle alternating cells. */
+.page .monster.sb-pastel {
+  --sb-paper: #FFFFFF;
+  --sb-border: color-mix(in srgb, var(--sb-pigment) 75%, #000);
+  --sb-rule: color-mix(in srgb, var(--sb-pigment) 65%, #000);
+  --sb-table-odd-label: color-mix(in srgb, var(--sb-pigment) 8%, #fff);
+  --sb-table-odd-value: color-mix(in srgb, var(--sb-pigment) 15%, #fff);
+  --sb-table-even-label: color-mix(in srgb, var(--sb-pigment) 12%, #fff);
+  --sb-table-even-value: color-mix(in srgb, var(--sb-pigment) 21%, #fff);
+}
+
+/* INTENSE — pure white paper, stronger cell contrast. */
+.page .monster.sb-intense {
+  --sb-paper: #FFFFFF;
+  --sb-border: color-mix(in srgb, var(--sb-pigment) 72%, #000);
+  --sb-rule: color-mix(in srgb, var(--sb-pigment) 64%, #000);
+  --sb-table-odd-label: color-mix(in srgb, var(--sb-pigment) 30%, #fff);
+  --sb-table-odd-value: color-mix(in srgb, var(--sb-pigment) 46%, #fff);
+  --sb-table-even-label: color-mix(in srgb, var(--sb-pigment) 39%, #fff);
+  --sb-table-even-value: color-mix(in srgb, var(--sb-pigment) 54%, #fff);
+}
+
+/* DARK — all main text is light; suitable for on-screen reading.
+   Higher ink/toner usage expected when printing. */
+.page .monster.sb-dark {
+  --sb-paper: #000000;
+  --sb-body: color-mix(in srgb, var(--sb-pigment) 4%, #fff);
+  --sb-heading: color-mix(in srgb, var(--sb-pigment) 25%, #fff);
+  --sb-secondary: color-mix(in srgb, var(--sb-pigment) 18%, #fff);
+  --sb-border: color-mix(in srgb, var(--sb-pigment) 48%, #fff);
+  --sb-rule: color-mix(in srgb, var(--sb-pigment) 44%, #fff);
+  --sb-shadow: color-mix(in srgb, #000 45%, transparent);
+  --sb-table-odd-label: color-mix(in srgb, var(--sb-pigment) 37%, #000);
+  --sb-table-odd-value: color-mix(in srgb, var(--sb-pigment) 51%, #000);
+  --sb-table-even-label: color-mix(in srgb, var(--sb-pigment) 44%, #000);
+  --sb-table-even-value: color-mix(in srgb, var(--sb-pigment) 58%, #000);
+}
+
+/* --------------------------------------------------------------------
+   5. FIXED BACKGROUND / DARK PRIORITY
+   The actual background is literal black or white, not a tint.
+   The !important is limited to the block background so a later normal
+   background shorthand in another stylesheet cannot reapply parchment.
+   The frame and unframed/wide variants share this same rule.
+   -------------------------------------------------------------------- */
+.page .monster.monster.sb-dark {
+  background: #000000 !important;
+}
+
+/* Custom example:
+   {{monster,frame,sb-custom,--sb-base:#6F284E
+   ...
+   }}
+   For a custom near-black pigment, #444444 gives visible dark cell
+   gradations.
+   No global :root variables or additional CSS files are needed.
+   ==================================================================== */
+
+
+/* ====================================================================
+   6. MULTITONE COLOR ENGINE
+   All declarations are local to the same .monster element. They extend
+   the existing 5.5e layout without changing any monochrome appearance.
+
+   Quick custom:
+   {{monster,frame,sb-multitone,--sb-title-color:#52316C,--sb-frame-color:#C5A35B,--sb-physical-color:#A83B43,--sb-mental-color:#243D71
+   ...
+   }}
+   Add sb-dark, sb-pastel or sb-intense as usual.
+
+   Named presets:
+   {{monster,frame,sb-multi-royal-concord,sb-intense
+   ...
+   }}
+   Any role color can be overridden with an inline --sb-...-color.
+
+   ROLE HIERARCHY (most specific wins):
+   --sb-base: starting hue
+   --sb-title-color: creature name and links; default --sb-base
+   --sb-section-color: section headings; default title hue
+   --sb-frame-color: outline and shadow; default title hue
+   --sb-line-color: separators; default frame hue
+   --sb-table-color: generic tables and default ability hue; default --sb-base
+   --sb-physical-color: STR/DEX/CON; default table hue
+   --sb-mental-color: INT/WIS/CHA; default table hue
+   --sb-str-color, --sb-dex-color, --sb-con-color,
+   --sb-int-color, --sb-wis-color, --sb-cha-color: one ability each
+   --sb-label-color / --sb-value-color: optional global cell hue override
+   --sb-<ability>-label-color / --sb-<ability>-value-color:
+       optional override for the two label/score or Mod/Save cells of
+       that specific ability; these have priority over global overrides.
+   Colors are BASE HUES, automatically blended with the mode's neutral
+   ink/paper colors. Body text stays readable; paper stays white/black.
+   ==================================================================== */
+.page .monster:is(.sb-multitone, .sb-multi-silver-and-blood, .sb-multi-gold-and-sapphire, .sb-multi-arcane-frost, .sb-multi-royal-concord, .sb-multi-karameikan-eagle, .sb-multi-crimson-choir, .sb-multi-forest-warden, .sb-multi-ember-and-ash, .sb-multi-sun-and-moon, .sb-multi-ocean-storm, .sb-multi-venom-and-void, .sb-multi-desert-mirage, .sb-multi-autumn-hunt, .sb-multi-steel-and-stone, .sb-multi-prismatic, .sb-multi-neon-signal) {
+  /* User-overridable source hues. */
+  --sb-title-color: var(--sb-base);
+  --sb-section-color: var(--sb-title-color);
+  --sb-frame-color: var(--sb-title-color);
+  --sb-line-color: var(--sb-frame-color);
+  --sb-table-color: var(--sb-base);
+  --sb-physical-color: var(--sb-table-color);
+  --sb-mental-color: var(--sb-table-color);
+  --sb-str-color: var(--sb-physical-color);
+  --sb-dex-color: var(--sb-physical-color);
+  --sb-con-color: var(--sb-physical-color);
+  --sb-int-color: var(--sb-mental-color);
+  --sb-wis-color: var(--sb-mental-color);
+  --sb-cha-color: var(--sb-mental-color);
+
+  /* Optional source hues. CSS-wide initial resets them locally so
+     var(..., fallback) selects the ability hue unless explicitly set. */
+  --sb-label-color: initial;
+  --sb-value-color: initial;
+  --sb-str-label-color: initial;
+  --sb-str-value-color: initial;
+  --sb-dex-label-color: initial;
+  --sb-dex-value-color: initial;
+  --sb-con-label-color: initial;
+  --sb-con-value-color: initial;
+  --sb-int-label-color: initial;
+  --sb-int-value-color: initial;
+  --sb-wis-label-color: initial;
+  --sb-wis-value-color: initial;
+  --sb-cha-label-color: initial;
+  --sb-cha-value-color: initial;
+
+
+  /* Standard mode. Neutral gray in the cell pigments ensures that
+     exceptionally dark/light custom hues still get visible steps. */
+  --sb-mt-paper: #FFFFFF;
+  --sb-mt-ink: #000000;
+  --sb-mt-title-weight: 43%;
+  --sb-mt-section-weight: 43%;
+  --sb-mt-frame-weight: 68%;
+  --sb-mt-line-weight: 65%;
+  --sb-mt-odd-label-weight: 24%;
+  --sb-mt-odd-value-weight: 36%;
+  --sb-mt-even-label-weight: 28%;
+  --sb-mt-even-value-weight: 40%;
+
+  /* Multitone-derived colors; paper remains the base module's fixed
+     #FFFFFF / #000000. Body and secondary text use neutral colors
+     to protect legibility regardless of the user-selected hues. */
+  --sb-body: #111111;
+  --sb-secondary: #595959;
+  --sb-heading: color-mix(in srgb, var(--sb-title-color) var(--sb-mt-title-weight), var(--sb-mt-ink));
+  --sb-section-heading: color-mix(in srgb, var(--sb-section-color) var(--sb-mt-section-weight), var(--sb-mt-ink));
+  --sb-border: color-mix(in srgb, var(--sb-frame-color) var(--sb-mt-frame-weight), var(--sb-mt-ink));
+  --sb-rule: color-mix(in srgb, var(--sb-line-color) var(--sb-mt-line-weight), var(--sb-mt-ink));
+  --sb-shadow: color-mix(in srgb, var(--sb-frame-color) 35%, transparent);
+  --sb-mt-table-pigment: color-mix(in srgb, var(--sb-table-color) 70%, #777777);
+  --sb-table-odd-label: color-mix(in srgb, var(--sb-mt-table-pigment) var(--sb-mt-odd-label-weight), var(--sb-mt-paper));
+  --sb-table-odd-value: color-mix(in srgb, var(--sb-mt-table-pigment) var(--sb-mt-odd-value-weight), var(--sb-mt-paper));
+  --sb-table-even-label: color-mix(in srgb, var(--sb-mt-table-pigment) var(--sb-mt-even-label-weight), var(--sb-mt-paper));
+  --sb-table-even-value: color-mix(in srgb, var(--sb-mt-table-pigment) var(--sb-mt-even-value-weight), var(--sb-mt-paper));
+  --sb-row-odd: var(--sb-table-odd-label);
+  --sb-row-even: var(--sb-table-even-label);
+}
+
+/* 6A. MULTITONE PRESETS — each slot may be overridden inline. */
+/* Silver & Blood */
+.page .monster.sb-multi-silver-and-blood {
+  --sb-base: #8C2635;
+  --sb-title-color: #8C2635;
+  --sb-section-color: #8C2635;
+  --sb-frame-color: #9DA8B0;
+  --sb-line-color: #8C2635;
+  --sb-table-color: #9DA8B0;
+  --sb-str-color: #8C2635;
+  --sb-dex-color: #9DA8B0;
+  --sb-con-color: #8C2635;
+  --sb-int-color: #9DA8B0;
+  --sb-wis-color: #8C2635;
+  --sb-cha-color: #9DA8B0;
+}
+
+/* Gold & Sapphire */
+.page .monster.sb-multi-gold-and-sapphire {
+  --sb-base: #244C83;
+  --sb-title-color: #244C83;
+  --sb-section-color: #244C83;
+  --sb-frame-color: #C5A35B;
+  --sb-line-color: #C5A35B;
+  --sb-table-color: #244C83;
+  --sb-str-color: #C5A35B;
+  --sb-dex-color: #244C83;
+  --sb-con-color: #C5A35B;
+  --sb-int-color: #244C83;
+  --sb-wis-color: #C5A35B;
+  --sb-cha-color: #244C83;
+}
+
+/* Arcane Frost */
+.page .monster.sb-multi-arcane-frost {
+  --sb-base: #255F9B;
+  --sb-title-color: #255F9B;
+  --sb-section-color: #557AD1;
+  --sb-frame-color: #99CCD9;
+  --sb-line-color: #557AD1;
+  --sb-table-color: #99CCD9;
+  --sb-str-color: #255F9B;
+  --sb-dex-color: #80D9E8;
+  --sb-con-color: #99CCD9;
+  --sb-int-color: #557AD1;
+  --sb-wis-color: #80D9E8;
+  --sb-cha-color: #557AD1;
+}
+
+/* Royal Concord */
+.page .monster.sb-multi-royal-concord {
+  --sb-base: #52316C;
+  --sb-title-color: #52316C;
+  --sb-section-color: #243D71;
+  --sb-frame-color: #C5A35B;
+  --sb-line-color: #C5A35B;
+  --sb-table-color: #52316C;
+  --sb-str-color: #A83B43;
+  --sb-dex-color: #C5A35B;
+  --sb-con-color: #A83B43;
+  --sb-int-color: #243D71;
+  --sb-wis-color: #467353;
+  --sb-cha-color: #52316C;
+}
+
+/* Karameikan Eagle */
+.page .monster.sb-multi-karameikan-eagle {
+  --sb-base: #623C78;
+  --sb-title-color: #623C78;
+  --sb-section-color: #623C78;
+  --sb-frame-color: #C5A35B;
+  --sb-line-color: #C5A35B;
+  --sb-table-color: #C5A35B;
+  --sb-str-color: #AB4548;
+  --sb-dex-color: #C5A35B;
+  --sb-con-color: #8F6550;
+  --sb-int-color: #623C78;
+  --sb-wis-color: #526D88;
+  --sb-cha-color: #C5A35B;
+}
+
+/* Crimson Choir */
+.page .monster.sb-multi-crimson-choir {
+  --sb-base: #8A2045;
+  --sb-title-color: #8A2045;
+  --sb-section-color: #592763;
+  --sb-frame-color: #A26D50;
+  --sb-line-color: #8A2045;
+  --sb-table-color: #592763;
+  --sb-str-color: #A20003;
+  --sb-dex-color: #A10044;
+  --sb-con-color: #A26D50;
+  --sb-int-color: #592763;
+  --sb-wis-color: #8A2045;
+  --sb-cha-color: #A10044;
+}
+
+/* Forest Warden */
+.page .monster.sb-multi-forest-warden {
+  --sb-base: #315D47;
+  --sb-title-color: #315D47;
+  --sb-section-color: #4F7447;
+  --sb-frame-color: #9D8050;
+  --sb-line-color: #9D8050;
+  --sb-table-color: #4F7447;
+  --sb-str-color: #9D8050;
+  --sb-dex-color: #00882D;
+  --sb-con-color: #515426;
+  --sb-int-color: #427B7C;
+  --sb-wis-color: #315D47;
+  --sb-cha-color: #7B9761;
+}
+
+/* Ember & Ash */
+.page .monster.sb-multi-ember-and-ash {
+  --sb-base: #A63D25;
+  --sb-title-color: #A63D25;
+  --sb-section-color: #934F36;
+  --sb-frame-color: #72777C;
+  --sb-line-color: #B46B36;
+  --sb-table-color: #72777C;
+  --sb-str-color: #A63D25;
+  --sb-dex-color: #CC6B27;
+  --sb-con-color: #72777C;
+  --sb-int-color: #536B80;
+  --sb-wis-color: #934F36;
+  --sb-cha-color: #CC6B27;
+}
+
+/* Sun & Moon */
+.page .monster.sb-multi-sun-and-moon {
+  --sb-base: #44568F;
+  --sb-title-color: #44568F;
+  --sb-section-color: #8F639F;
+  --sb-frame-color: #D1AA58;
+  --sb-line-color: #D1AA58;
+  --sb-table-color: #44568F;
+  --sb-str-color: #D1AA58;
+  --sb-dex-color: #8F639F;
+  --sb-con-color: #B98749;
+  --sb-int-color: #44568F;
+  --sb-wis-color: #719CA8;
+  --sb-cha-color: #D1AA58;
+}
+
+/* Ocean Storm */
+.page .monster.sb-multi-ocean-storm {
+  --sb-base: #1465C0;
+  --sb-title-color: #1465C0;
+  --sb-section-color: #387470;
+  --sb-frame-color: #596C80;
+  --sb-line-color: #387470;
+  --sb-table-color: #596C80;
+  --sb-str-color: #596C80;
+  --sb-dex-color: #009688;
+  --sb-con-color: #387470;
+  --sb-int-color: #1465C0;
+  --sb-wis-color: #6A91AD;
+  --sb-cha-color: #009688;
+}
+
+/* Venom & Void */
+.page .monster.sb-multi-venom-and-void {
+  --sb-base: #5300A2;
+  --sb-title-color: #5300A2;
+  --sb-section-color: #387470;
+  --sb-frame-color: #515426;
+  --sb-line-color: #7BA336;
+  --sb-table-color: #515426;
+  --sb-str-color: #7BA336;
+  --sb-dex-color: #00882D;
+  --sb-con-color: #515426;
+  --sb-int-color: #5300A2;
+  --sb-wis-color: #387470;
+  --sb-cha-color: #A10044;
+}
+
+/* Desert Mirage */
+.page .monster.sb-multi-desert-mirage {
+  --sb-base: #81631E;
+  --sb-title-color: #81631E;
+  --sb-section-color: #A85F43;
+  --sb-frame-color: #B99765;
+  --sb-line-color: #B99765;
+  --sb-table-color: #B99765;
+  --sb-str-color: #A85F43;
+  --sb-dex-color: #B99765;
+  --sb-con-color: #81631E;
+  --sb-int-color: #0070A2;
+  --sb-wis-color: #38847D;
+  --sb-cha-color: #A85F43;
+}
+
+/* Autumn Hunt */
+.page .monster.sb-multi-autumn-hunt {
+  --sb-base: #8E3B33;
+  --sb-title-color: #8E3B33;
+  --sb-section-color: #81631E;
+  --sb-frame-color: #846446;
+  --sb-line-color: #CC782F;
+  --sb-table-color: #846446;
+  --sb-str-color: #8E3B33;
+  --sb-dex-color: #CC782F;
+  --sb-con-color: #81631E;
+  --sb-int-color: #515426;
+  --sb-wis-color: #9A7444;
+  --sb-cha-color: #AB4F37;
+}
+
+/* Steel & Stone */
+.page .monster.sb-multi-steel-and-stone {
+  --sb-base: #405466;
+  --sb-title-color: #405466;
+  --sb-section-color: #655C52;
+  --sb-frame-color: #A0AFB3;
+  --sb-line-color: #867463;
+  --sb-table-color: #867463;
+  --sb-str-color: #655C52;
+  --sb-dex-color: #A0AFB3;
+  --sb-con-color: #867463;
+  --sb-int-color: #405466;
+  --sb-wis-color: #647C79;
+  --sb-cha-color: #8E747E;
+}
+
+/* Prismatic */
+.page .monster.sb-multi-prismatic {
+  --sb-base: #5300A2;
+  --sb-title-color: #5300A2;
+  --sb-section-color: #1465C0;
+  --sb-frame-color: #9D8F83;
+  --sb-line-color: #009688;
+  --sb-table-color: #1465C0;
+  --sb-str-color: #F54336;
+  --sb-dex-color: #FF9800;
+  --sb-con-color: #8CC249;
+  --sb-int-color: #448AFF;
+  --sb-wis-color: #009688;
+  --sb-cha-color: #AC1457;
+}
+
+/* Neon Signal */
+.page .monster.sb-multi-neon-signal {
+  --sb-base: #BD0BFF;
+  --sb-title-color: #BD0BFF;
+  --sb-section-color: #137DF4;
+  --sb-frame-color: #0AEFFF;
+  --sb-line-color: #A1FF09;
+  --sb-table-color: #137DF4;
+  --sb-str-color: #FF0100;
+  --sb-dex-color: #FF8801;
+  --sb-con-color: #A1FF09;
+  --sb-int-color: #137DF4;
+  --sb-wis-color: #0AFE9A;
+  --sb-cha-color: #BD0BFF;
+}
+
+/* 6B. Multitone-specific tonal modes. Dark comes last and wins. */
+.page .monster:is(.sb-multitone, .sb-multi-silver-and-blood, .sb-multi-gold-and-sapphire, .sb-multi-arcane-frost, .sb-multi-royal-concord, .sb-multi-karameikan-eagle, .sb-multi-crimson-choir, .sb-multi-forest-warden, .sb-multi-ember-and-ash, .sb-multi-sun-and-moon, .sb-multi-ocean-storm, .sb-multi-venom-and-void, .sb-multi-desert-mirage, .sb-multi-autumn-hunt, .sb-multi-steel-and-stone, .sb-multi-prismatic, .sb-multi-neon-signal).sb-pastel {
+  --sb-mt-frame-weight: 55%;
+  --sb-mt-line-weight: 55%;
+  --sb-mt-odd-label-weight: 10%;
+  --sb-mt-odd-value-weight: 18%;
+  --sb-mt-even-label-weight: 14%;
+  --sb-mt-even-value-weight: 22%;
+}
+
+.page .monster:is(.sb-multitone, .sb-multi-silver-and-blood, .sb-multi-gold-and-sapphire, .sb-multi-arcane-frost, .sb-multi-royal-concord, .sb-multi-karameikan-eagle, .sb-multi-crimson-choir, .sb-multi-forest-warden, .sb-multi-ember-and-ash, .sb-multi-sun-and-moon, .sb-multi-ocean-storm, .sb-multi-venom-and-void, .sb-multi-desert-mirage, .sb-multi-autumn-hunt, .sb-multi-steel-and-stone, .sb-multi-prismatic, .sb-multi-neon-signal).sb-intense {
+  --sb-mt-frame-weight: 82%;
+  --sb-mt-line-weight: 72%;
+  --sb-mt-odd-label-weight: 38%;
+  --sb-mt-odd-value-weight: 50%;
+  --sb-mt-even-label-weight: 43%;
+  --sb-mt-even-value-weight: 57%;
+}
+
+.page .monster:is(.sb-multitone, .sb-multi-silver-and-blood, .sb-multi-gold-and-sapphire, .sb-multi-arcane-frost, .sb-multi-royal-concord, .sb-multi-karameikan-eagle, .sb-multi-crimson-choir, .sb-multi-forest-warden, .sb-multi-ember-and-ash, .sb-multi-sun-and-moon, .sb-multi-ocean-storm, .sb-multi-venom-and-void, .sb-multi-desert-mirage, .sb-multi-autumn-hunt, .sb-multi-steel-and-stone, .sb-multi-prismatic, .sb-multi-neon-signal).sb-dark {
+  --sb-mt-paper: #000000;
+  --sb-mt-ink: #FFFFFF;
+  --sb-mt-title-weight: 28%;
+  --sb-mt-section-weight: 28%;
+  --sb-mt-frame-weight: 55%;
+  --sb-mt-line-weight: 50%;
+  --sb-mt-odd-label-weight: 33%;
+  --sb-mt-odd-value-weight: 43%;
+  --sb-mt-even-label-weight: 39%;
+  --sb-mt-even-value-weight: 53%;
+  --sb-body: #FFFFFF;
+  --sb-secondary: #CCCCCC;
+  --sb-shadow: color-mix(in srgb, #000000 45%, transparent);
+}
+
+/* 6C. Section headings have a separate accent from the creature name. */
+.page .monster.monster:is(.sb-multitone, .sb-multi-silver-and-blood, .sb-multi-gold-and-sapphire, .sb-multi-arcane-frost, .sb-multi-royal-concord, .sb-multi-karameikan-eagle, .sb-multi-crimson-choir, .sb-multi-forest-warden, .sb-multi-ember-and-ash, .sb-multi-sun-and-moon, .sb-multi-ocean-storm, .sb-multi-venom-and-void, .sb-multi-desert-mirage, .sb-multi-autumn-hunt, .sb-multi-steel-and-stone, .sb-multi-prismatic, .sb-multi-neon-signal) h3,
+.page .monster.monster:is(.sb-multitone, .sb-multi-silver-and-blood, .sb-multi-gold-and-sapphire, .sb-multi-arcane-frost, .sb-multi-royal-concord, .sb-multi-karameikan-eagle, .sb-multi-crimson-choir, .sb-multi-forest-warden, .sb-multi-ember-and-ash, .sb-multi-sun-and-moon, .sb-multi-ocean-storm, .sb-multi-venom-and-void, .sb-multi-desert-mirage, .sb-multi-autumn-hunt, .sb-multi-steel-and-stone, .sb-multi-prismatic, .sb-multi-neon-signal) h4,
+.page .monster.monster:is(.sb-multitone, .sb-multi-silver-and-blood, .sb-multi-gold-and-sapphire, .sb-multi-arcane-frost, .sb-multi-royal-concord, .sb-multi-karameikan-eagle, .sb-multi-crimson-choir, .sb-multi-forest-warden, .sb-multi-ember-and-ash, .sb-multi-sun-and-moon, .sb-multi-ocean-storm, .sb-multi-venom-and-void, .sb-multi-desert-mirage, .sb-multi-autumn-hunt, .sb-multi-steel-and-stone, .sb-multi-prismatic, .sb-multi-neon-signal) h5 {
+  color: var(--sb-section-heading);
+  -webkit-text-stroke-color: var(--sb-section-heading);
+}
+
+/* 6D. Ability color routing. Homebrewery V3 native .stats > .tables
+   uses THREE tables in this fixed order, two body rows each:
+   table 1 = STR, DEX; table 2 = CON, INT; table 3 = WIS, CHA.
+   Generic extra rows use the ordinary table hue. Color overrides are
+   applied on rows, leaving the base 5.5e grid, columns and labels intact. */
+.page .monster.monster:is(.sb-multitone, .sb-multi-silver-and-blood, .sb-multi-gold-and-sapphire, .sb-multi-arcane-frost, .sb-multi-royal-concord, .sb-multi-karameikan-eagle, .sb-multi-crimson-choir, .sb-multi-forest-warden, .sb-multi-ember-and-ash, .sb-multi-sun-and-moon, .sb-multi-ocean-storm, .sb-multi-venom-and-void, .sb-multi-desert-mirage, .sb-multi-autumn-hunt, .sb-multi-steel-and-stone, .sb-multi-prismatic, .sb-multi-neon-signal) .stats .tables table tbody tr {
+  --sb-mt-label-hue: var(--sb-label-color, var(--sb-table-color));
+  --sb-mt-value-hue: var(--sb-value-color, var(--sb-table-color));
+  --sb-mt-label-pigment: color-mix(in srgb, var(--sb-mt-label-hue) 70%, #777777);
+  --sb-mt-value-pigment: color-mix(in srgb, var(--sb-mt-value-hue) 70%, #777777);
+  --sb-mt-row-label-weight: var(--sb-mt-odd-label-weight);
+  --sb-mt-row-value-weight: var(--sb-mt-odd-value-weight);
+}
+.page .monster.monster:is(.sb-multitone, .sb-multi-silver-and-blood, .sb-multi-gold-and-sapphire, .sb-multi-arcane-frost, .sb-multi-royal-concord, .sb-multi-karameikan-eagle, .sb-multi-crimson-choir, .sb-multi-forest-warden, .sb-multi-ember-and-ash, .sb-multi-sun-and-moon, .sb-multi-ocean-storm, .sb-multi-venom-and-void, .sb-multi-desert-mirage, .sb-multi-autumn-hunt, .sb-multi-steel-and-stone, .sb-multi-prismatic, .sb-multi-neon-signal) .stats .tables table tbody tr:nth-of-type(even) {
+  --sb-mt-row-label-weight: var(--sb-mt-even-label-weight);
+  --sb-mt-row-value-weight: var(--sb-mt-even-value-weight);
+}
+.page .monster.monster:is(.sb-multitone, .sb-multi-silver-and-blood, .sb-multi-gold-and-sapphire, .sb-multi-arcane-frost, .sb-multi-royal-concord, .sb-multi-karameikan-eagle, .sb-multi-crimson-choir, .sb-multi-forest-warden, .sb-multi-ember-and-ash, .sb-multi-sun-and-moon, .sb-multi-ocean-storm, .sb-multi-venom-and-void, .sb-multi-desert-mirage, .sb-multi-autumn-hunt, .sb-multi-steel-and-stone, .sb-multi-prismatic, .sb-multi-neon-signal) .stats .tables > table:nth-of-type(1) tbody tr:nth-of-type(1) {
+  --sb-mt-label-hue: var(--sb-str-label-color, var(--sb-label-color, var(--sb-str-color)));
+  --sb-mt-value-hue: var(--sb-str-value-color, var(--sb-value-color, var(--sb-str-color)));
+}
+.page .monster.monster:is(.sb-multitone, .sb-multi-silver-and-blood, .sb-multi-gold-and-sapphire, .sb-multi-arcane-frost, .sb-multi-royal-concord, .sb-multi-karameikan-eagle, .sb-multi-crimson-choir, .sb-multi-forest-warden, .sb-multi-ember-and-ash, .sb-multi-sun-and-moon, .sb-multi-ocean-storm, .sb-multi-venom-and-void, .sb-multi-desert-mirage, .sb-multi-autumn-hunt, .sb-multi-steel-and-stone, .sb-multi-prismatic, .sb-multi-neon-signal) .stats .tables > table:nth-of-type(1) tbody tr:nth-of-type(2) {
+  --sb-mt-label-hue: var(--sb-dex-label-color, var(--sb-label-color, var(--sb-dex-color)));
+  --sb-mt-value-hue: var(--sb-dex-value-color, var(--sb-value-color, var(--sb-dex-color)));
+}
+.page .monster.monster:is(.sb-multitone, .sb-multi-silver-and-blood, .sb-multi-gold-and-sapphire, .sb-multi-arcane-frost, .sb-multi-royal-concord, .sb-multi-karameikan-eagle, .sb-multi-crimson-choir, .sb-multi-forest-warden, .sb-multi-ember-and-ash, .sb-multi-sun-and-moon, .sb-multi-ocean-storm, .sb-multi-venom-and-void, .sb-multi-desert-mirage, .sb-multi-autumn-hunt, .sb-multi-steel-and-stone, .sb-multi-prismatic, .sb-multi-neon-signal) .stats .tables > table:nth-of-type(2) tbody tr:nth-of-type(1) {
+  --sb-mt-label-hue: var(--sb-con-label-color, var(--sb-label-color, var(--sb-con-color)));
+  --sb-mt-value-hue: var(--sb-con-value-color, var(--sb-value-color, var(--sb-con-color)));
+}
+.page .monster.monster:is(.sb-multitone, .sb-multi-silver-and-blood, .sb-multi-gold-and-sapphire, .sb-multi-arcane-frost, .sb-multi-royal-concord, .sb-multi-karameikan-eagle, .sb-multi-crimson-choir, .sb-multi-forest-warden, .sb-multi-ember-and-ash, .sb-multi-sun-and-moon, .sb-multi-ocean-storm, .sb-multi-venom-and-void, .sb-multi-desert-mirage, .sb-multi-autumn-hunt, .sb-multi-steel-and-stone, .sb-multi-prismatic, .sb-multi-neon-signal) .stats .tables > table:nth-of-type(2) tbody tr:nth-of-type(2) {
+  --sb-mt-label-hue: var(--sb-int-label-color, var(--sb-label-color, var(--sb-int-color)));
+  --sb-mt-value-hue: var(--sb-int-value-color, var(--sb-value-color, var(--sb-int-color)));
+}
+.page .monster.monster:is(.sb-multitone, .sb-multi-silver-and-blood, .sb-multi-gold-and-sapphire, .sb-multi-arcane-frost, .sb-multi-royal-concord, .sb-multi-karameikan-eagle, .sb-multi-crimson-choir, .sb-multi-forest-warden, .sb-multi-ember-and-ash, .sb-multi-sun-and-moon, .sb-multi-ocean-storm, .sb-multi-venom-and-void, .sb-multi-desert-mirage, .sb-multi-autumn-hunt, .sb-multi-steel-and-stone, .sb-multi-prismatic, .sb-multi-neon-signal) .stats .tables > table:nth-of-type(3) tbody tr:nth-of-type(1) {
+  --sb-mt-label-hue: var(--sb-wis-label-color, var(--sb-label-color, var(--sb-wis-color)));
+  --sb-mt-value-hue: var(--sb-wis-value-color, var(--sb-value-color, var(--sb-wis-color)));
+}
+.page .monster.monster:is(.sb-multitone, .sb-multi-silver-and-blood, .sb-multi-gold-and-sapphire, .sb-multi-arcane-frost, .sb-multi-royal-concord, .sb-multi-karameikan-eagle, .sb-multi-crimson-choir, .sb-multi-forest-warden, .sb-multi-ember-and-ash, .sb-multi-sun-and-moon, .sb-multi-ocean-storm, .sb-multi-venom-and-void, .sb-multi-desert-mirage, .sb-multi-autumn-hunt, .sb-multi-steel-and-stone, .sb-multi-prismatic, .sb-multi-neon-signal) .stats .tables > table:nth-of-type(3) tbody tr:nth-of-type(2) {
+  --sb-mt-label-hue: var(--sb-cha-label-color, var(--sb-label-color, var(--sb-cha-color)));
+  --sb-mt-value-hue: var(--sb-cha-value-color, var(--sb-value-color, var(--sb-cha-color)));
+}
+.page .monster.monster:is(.sb-multitone, .sb-multi-silver-and-blood, .sb-multi-gold-and-sapphire, .sb-multi-arcane-frost, .sb-multi-royal-concord, .sb-multi-karameikan-eagle, .sb-multi-crimson-choir, .sb-multi-forest-warden, .sb-multi-ember-and-ash, .sb-multi-sun-and-moon, .sb-multi-ocean-storm, .sb-multi-venom-and-void, .sb-multi-desert-mirage, .sb-multi-autumn-hunt, .sb-multi-steel-and-stone, .sb-multi-prismatic, .sb-multi-neon-signal) .stats .tables table tbody tr:nth-of-type(odd) td {
+  background: color-mix(in srgb, var(--sb-mt-value-pigment) var(--sb-mt-row-value-weight), var(--sb-mt-paper));
+}
+.page .monster.monster:is(.sb-multitone, .sb-multi-silver-and-blood, .sb-multi-gold-and-sapphire, .sb-multi-arcane-frost, .sb-multi-royal-concord, .sb-multi-karameikan-eagle, .sb-multi-crimson-choir, .sb-multi-forest-warden, .sb-multi-ember-and-ash, .sb-multi-sun-and-moon, .sb-multi-ocean-storm, .sb-multi-venom-and-void, .sb-multi-desert-mirage, .sb-multi-autumn-hunt, .sb-multi-steel-and-stone, .sb-multi-prismatic, .sb-multi-neon-signal) .stats .tables table tbody tr:nth-of-type(odd) td:nth-of-type(-n+2) {
+  background: color-mix(in srgb, var(--sb-mt-label-pigment) var(--sb-mt-row-label-weight), var(--sb-mt-paper));
+}
+.page .monster.monster:is(.sb-multitone, .sb-multi-silver-and-blood, .sb-multi-gold-and-sapphire, .sb-multi-arcane-frost, .sb-multi-royal-concord, .sb-multi-karameikan-eagle, .sb-multi-crimson-choir, .sb-multi-forest-warden, .sb-multi-ember-and-ash, .sb-multi-sun-and-moon, .sb-multi-ocean-storm, .sb-multi-venom-and-void, .sb-multi-desert-mirage, .sb-multi-autumn-hunt, .sb-multi-steel-and-stone, .sb-multi-prismatic, .sb-multi-neon-signal) .stats .tables table tbody tr:nth-of-type(even) td {
+  background: color-mix(in srgb, var(--sb-mt-value-pigment) var(--sb-mt-row-value-weight), var(--sb-mt-paper));
+}
+.page .monster.monster:is(.sb-multitone, .sb-multi-silver-and-blood, .sb-multi-gold-and-sapphire, .sb-multi-arcane-frost, .sb-multi-royal-concord, .sb-multi-karameikan-eagle, .sb-multi-crimson-choir, .sb-multi-forest-warden, .sb-multi-ember-and-ash, .sb-multi-sun-and-moon, .sb-multi-ocean-storm, .sb-multi-venom-and-void, .sb-multi-desert-mirage, .sb-multi-autumn-hunt, .sb-multi-steel-and-stone, .sb-multi-prismatic, .sb-multi-neon-signal) .stats .tables table tbody tr:nth-of-type(even) td:nth-of-type(-n+2) {
+  background: color-mix(in srgb, var(--sb-mt-label-pigment) var(--sb-mt-row-label-weight), var(--sb-mt-paper));
+}
+
+
+/* END — no additional CSS, external fonts or global variables required. */
