@@ -1,0 +1,1605 @@
+/* ====================================================================
+   DEUTSCHE WARTUNGSANLEITUNG — V4.3 KOMMENTIERT
+   ====================================================================
+
+   Dieses Modul umfasst das Layout sowie alle Farbregeln für Stat Blocks
+   in Homebrewery V3. Diese Ausgabe ergänzt nur Kommentare und Beispiele.
+   Sämtliche aktiven CSS-Regeln entsprechen exakt der Version V4.3.
+
+   INHALTSÜBERSICHT
+   1    Grundlayout, lokale Farbvariablen, Rahmen, Text, Stat-Tabellen
+   2    Aktivierung und Farbberechnung monochromer Themes
+   3    Monochrome Presets (dort Basisfarben verwalten)
+   4    Monochrome Darstellungsmodi (Pastell, Intensiv, Dark)
+   5    Fest vorgeschriebener weißer/schwarzer Blockhintergrund
+   6    Multitone-Engine und Aktivierungslisten
+   6A   Multitone-Presets (dort fünf Farbwerte pro Theme verwalten)
+   6B   Multitone-Darstellungsmodi
+   7    Erweiterungsvorlagen (am Dateiende, zum direkten Kopieren)
+
+   SCHNELLSTART — EIGENE THEMES OHNE ÄNDERUNG DER AKTIVIERUNGSLISTEN
+
+   Monochrom:
+   Kopiere die Vorlage 7A ans Ende der Datei außerhalb des Kommentars,
+   gib der Klasse einen eindeutigen Namen und ändere --sb-base.
+   Verwende anschließend sb-custom UND deine Theme-Klasse zusammen.
+   Die vorhandene sb-custom-Klasse aktiviert die Monochrom-Engine.
+
+   Multitone:
+   Kopiere Vorlage 7B ans Ende der Datei außerhalb des Kommentars.
+   Vergib einen eindeutigen Namen und passe fünf HEX-Werte an.
+   Verwende sb-multitone UND deine eigene Theme-Klasse zusammen.
+   Alle vier Darstellungsmodi funktionieren dann ohne weitere Änderungen.
+
+   Willst du ein neues Theme wie die bestehenden Presets mit nur EINER
+   Farbklasse verwenden, folge den Registrierungs-Schritten in 7C.
+   Das ist optional. Bereits vorhandene Themes funktionieren weiterhin
+   ohne zusätzliche Aktivierungsklasse.
+
+   NAMENSKONVENTION
+   Eigene einfarbige Klassen: sb-mono-dein-farbname
+   Eigene mehrfarbige Klassen: sb-multi-dein-themenname
+   Kleinbuchstaben, Ziffern und Bindestriche; keine Leerzeichen/Umlaute.
+   Der Punkt vor einem Klassennamen gehört in CSS, nicht in das
+   Homebrewery-Markdown. Beispiel CSS: .sb-multi-frost-and-gold
+   Beispiel Markdown: {{monster,frame,sb-multitone,sb-multi-frost-and-gold
+   Die Blocköffnung steht vollständig in einer Zeile.
+
+   KEINE ÄNDERUNGEN an der Geometrie, Typografie oder den Zellen-
+   Selektoren nötig, wenn nur Farbpaletten ergänzt werden.
+   Die Farbvariablen gelten lokal pro Stat Block; nie global in :root
+   definieren, wenn verschiedene Themes auf einer Seite stehen sollen.
+
+   TIPP: Per externem @import kann dieses Modul unverändert bleiben.
+   Eigene Theme-Definitionen im importierenden Stylesheet NACH dem
+   @import platzieren. Die Varianten mit sb-custom bzw. sb-multitone
+   erfordern dafür keine Änderung der importierten Datei.
+   ==================================================================== */
+
+/* ====================================================================
+   HOMEBREWERY V3 — 5.5e (2024) STANDALONE MONOCHROME & MULTITONE STAT BLOCKS
+   V4.3 | 33 monochrome + 34 multitone palettes × 4 modes = 268 combinations
+   ====================================================================
+
+   SELF-CONTAINED STAT BLOCK MODULE
+   Contains complete layout, typography, frame, stats/vitals, ability
+   tables, section headers, text, rules, palettes and mode definitions.
+   No external Homebrewery PHB2024 stylesheet, global variables or
+   external font imports are required. Uses Homebrewery V3 native markup
+   and built-in fonts when available, with local system-font fallbacks.
+
+   IMPORT:
+   Place @import url("https://YOUR-HOST/Homebrewery_V3_5.5e_Statblock_Standalone_Multitone_V4.3_Kommentiert.css");
+   at the beginning of the importing CSS (before ordinary declarations).
+   Or paste this complete module into the Style Editor.
+   Remove previous overlapping monster layout/color modules to avoid
+   unnecessary conflicts. Global page styles are intentionally untouched.
+
+   MARKDOWN:
+   {{monster,frame
+   ...
+   }}
+   {{monster,frame,sb-witcher-steel,sb-pastel
+   ...
+   }}
+   {{monster,frame,sb-witcher-ocean,sb-dark
+   ...
+   }}
+   {{monster,frame,sb-custom,--sb-base:#6F284E
+   ...
+   }}
+   {{monster,frame,wide,sb-custom,sb-dark,--sb-base:#285F6F
+   ...
+   }}
+   {{monster,frame,sb-multi-sapphire-and-seafoam
+   ...
+   }}
+   {{monster,frame,sb-multi-gilded-laurel,sb-dark
+   ...
+   }}
+
+   PAPER COLOR CONTRACT
+   Standard, sb-standard, sb-pastel, sb-intense, sb-custom: #FFFFFF.
+   sb-dark: #000000, including when combined with sb-custom or another
+   palette. Dark overrides any other tonal modifier.
+   Only the actual block background is locked; ability table cells,
+   headings, borders and separators retain their palette-specific hues.
+
+   All 33 retained monochrome palette names and values are unchanged.
+   16 thematic multitone presets + 18 D&D 5.5e exact-color multitone
+   presets (Section 6), each with one accent and four table colors.
+   All 34 multitone presets support every existing tonal modifier.
+   V4.3: 18 former sb-multi-dnd55-* names now have thematic canonical
+   names; the old class names are supported as exact legacy aliases.
+   Use sb-multitone for custom five-color palettes; see Section 6 below.
+   Near-black BECMI Master uses a neutral gray pigment.
+   Attribution: layout adapted from the user-supplied 5.5e monster rules
+   (originally credited there to u/Gambatte, with local modifications).
+   Palette rules derived from the supplied reference images.
+
+   Specificity: .page .monster.monster intentionally scopes layout to
+   stat blocks while outranking ordinary page and monster styles.
+   Use one named palette and preferably one tonal modifier.
+   A monochrome palette may be combined with sb-multitone as a base.
+   ==================================================================== */
+
+/* --------------------------------------------------------------------
+   1. COMPLETE 5.5e STAT BLOCK LAYOUT
+   Default fallback reproduces the former unthemed stat block's table
+   colors, a black title, and readable gray secondary text.
+   All variables are local to the individual monster.
+   -------------------------------------------------------------------- */
+/* 1A — Standardwerte und lokale Farbrollen
+   --sb-base: Ausgangsfarbe für monochrome Themes.
+   --sb-pigment: abgedunkelte Ausgangsfarbe für die Farbmischungen.
+   --sb-paper: semantischer Hintergrundwert; der tatsächliche Hintergrund
+               ist in 1A/5 zusätzlich auf Weiß/Schwarz festgelegt.
+   --sb-body: normaler Text einschließlich Tabellenzellen.
+   --sb-heading: Kreaturenname, Abschnittstitel, Links.
+   --sb-secondary: Kreaturentyp, Tabellenüberschriften, sekundärer Text.
+   --sb-border: Rahmenfarbe; --sb-rule: Trennlinien.
+   --sb-shadow: Schattenfarbe, einschließlich Transparenz.
+   --sb-table-odd-label:   Zeile 1, Spalten 1–2 (STR/DEX/CON, Name/Wert).
+   --sb-table-odd-value:   Zeile 1, Spalten 3–4 (STR/DEX/CON, Mod/Save).
+   --sb-table-even-label:  Zeile 2, Spalten 1–2 (INT/WIS/CHA, Name/Wert).
+   --sb-table-even-value:  Zeile 2, Spalten 3–4 (INT/WIS/CHA, Mod/Save).
+   --sb-row-odd/even: Zeilenfarbe gewöhnlicher Tabellen.
+   --sb-font-body/heading: Schriftfamilien incl. lokaler Fallbacks.
+   Die folgenden Werte sind auch das Fallback ohne Farbklasse.
+   Die alten Monster_Table_* usw. sind nur Kompatibilitäts-Aliase;
+   neue Themes sollten die --sb-Variablen verwenden. */
+.page .monster.monster {
+  --sb-base: #888888;
+  --sb-pigment: color-mix(in srgb, var(--sb-base) 82%, #000);
+  --sb-paper: #FFFFFF;
+  --sb-body: #000000;
+  --sb-heading: #000000;
+  --sb-secondary: #595959;
+  --sb-border: #888888;
+  --sb-rule: #888888;
+  --sb-shadow: rgba(136, 136, 136, 0.5);
+  --sb-table-odd-label: #E8E2D6;
+  --sb-table-odd-value: #D9D0CA;
+  --sb-table-even-label: #D2D6CE;
+  --sb-table-even-value: #CBC6C8;
+  --sb-row-odd: var(--sb-table-odd-label);
+  --sb-row-even: var(--sb-table-even-label);
+  --sb-font-body: ScalySansRemake, "Scaly Sans", "Trebuchet MS", Arial, sans-serif;
+  --sb-font-heading: ScalySansSmallCapsRemake, ScalySansRemake, "Trebuchet MS", Arial, sans-serif;
+
+  /* Compatibility aliases from the previous 5.5e layout. */
+  --MonsterBackground: var(--sb-paper);
+  --Monster_Table_Yellow: var(--sb-table-odd-label);
+  --Monster_Table_Red: var(--sb-table-odd-value);
+  --Monster_Table_Green: var(--sb-table-even-label);
+  --Monster_Table_Purple: var(--sb-table-even-value);
+  --Table_Color_White: var(--sb-row-even);
+  --Table_Color_Blue: var(--sb-row-odd);
+  --Light_Gray: var(--sb-secondary);
+  --New_Dark_Red: var(--sb-heading);
+  --New_Gold: var(--sb-rule);
+
+  display: block;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  margin: 0 0 3mm;
+  padding: 8px;
+  min-width: 0;
+  columns: auto;
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+
+  /* Neutralize stock parchment and decorative background graphics. */
+  background: #FFFFFF !important;
+  border: none;
+  border-image: none;
+  border-radius: 0;
+  box-shadow: none;
+
+  color: var(--sb-body);
+  font-family: var(--sb-font-body);
+  font-size: 3.1mm;
+  font-weight: normal;
+  line-height: 1.2;
+  text-align: left;
+  text-shadow: none;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+/* Framed stat blocks — original compact double border, rounded corners,
+   and approximately 105% width; synchronized with -8px side margins. */
+/* 1B — Rahmen
+   frame aktiviert Doppelrahmen, Rundungen und Schatten.
+   Für neue Farben ausschließlich Variablen ändern, nicht diese Maße. */
+.page .monster.monster.frame {
+  box-sizing: border-box;
+  padding: 10px 8px;
+  margin: 0 -8px 3mm;
+  width: calc(100% + 16px);
+  max-width: none;
+  border: 3.5px double var(--sb-border);
+  border-image: none !important;
+  border-radius: 10px;
+  box-shadow: 2px 2px 5px var(--sb-shadow);
+}
+
+/* Suppress any inherited ornamental frame pseudo-elements. */
+/* 1C — Entfernt automatische Ziergrafiken aus fremden Stylesheets,
+   damit Schwarz und Weiß tatsächlich als reiner Hintergrund erscheinen. */
+.page .monster.monster::before,
+.page .monster.monster::after {
+  content: none;
+  background: none;
+  border: none;
+}
+
+/* Wide stat blocks span the document's columns; the content flows in
+   two columns beneath the full-width name and creature descriptor. */
+/* 1D — Breiter Stat Block
+   wide erstreckt sich über beide Dokumentspalten; der Text darunter
+   wird intern auf zwei Spalten verteilt. Farben bleiben unverändert. */
+.page .monster.monster.wide {
+  column-span: all;
+  column-count: 2;
+  column-gap: 16px;
+  column-fill: balance;
+}
+.page .monster.monster.wide > h2,
+.page .monster.monster.wide > h2 + p {
+  column-span: all;
+}
+
+/* Paragraphs and lists. Explicit local colors prevent later global
+   page styles from producing black text in a black stat block. */
+/* 1E — Fließtext, Listen und Hervorhebungen
+   Die Textfarbe ist lokal an das Theme gebunden. Dadurch bleibt sie
+   auch auf dunklem Hintergrund korrekt. Nicht global überschreiben. */
+.page .monster.monster p,
+.page .monster.monster li,
+.page .monster.monster dt,
+.page .monster.monster dd {
+  color: var(--sb-body);
+  font-family: var(--sb-font-body);
+  font-size: inherit;
+  line-height: inherit;
+  text-indent: 0;
+  text-shadow: none;
+}
+.page .monster.monster p {
+  margin: 0 0 3px;
+  padding: 0;
+}
+.page .monster.monster p + p { text-indent: 0; }
+.page .monster.monster ul,
+.page .monster.monster ol {
+  margin: 3px 0 5px;
+  padding-inline-start: 1.2em;
+}
+.page .monster.monster li { margin: 0 0 2px; }
+.page .monster.monster strong,
+.page .monster.monster b {
+  color: inherit;
+  font-weight: bold;
+}
+.page .monster.monster em,
+.page .monster.monster i {
+  color: inherit;
+  font-style: italic;
+}
+.page .monster.monster a {
+  color: var(--sb-heading);
+  font-weight: bold;
+  text-decoration: none;
+}
+.page .monster.monster a:hover { text-decoration: underline; }
+
+/* Creature name and descriptor. */
+/* 1F — Kreaturenname und Beschreibung
+   h2 verwendet die Akzentfarbe (intern --sb-heading), die Linie
+   --sb-rule; der direkt folgende Absatz verwendet --sb-secondary. */
+.page .monster.monster h2 {
+  column-span: all;
+  margin: 0 0 3px;
+  padding: 0 0 2px;
+  border: 0;
+  border-bottom: 1.5px solid var(--sb-rule);
+  color: var(--sb-heading);
+  font-family: var(--sb-font-heading);
+  font-size: 5.1mm;
+  font-weight: bold;
+  font-variant: small-caps;
+  line-height: 1.08;
+  letter-spacing: -0.15mm;
+  text-align: left;
+  text-shadow: none;
+  -webkit-text-stroke: 0.1px var(--sb-heading);
+  break-after: avoid;
+}
+.page .monster.monster h2 + p {
+  margin: 0 0 5px;
+  padding: 0;
+  color: var(--sb-secondary);
+  font-size: inherit;
+  font-style: italic;
+  font-variant: normal;
+  text-indent: 0;
+  line-height: 1.2;
+  break-after: avoid;
+}
+
+/* Traits, Actions, Bonus Actions, Reactions, Legendary Actions, etc. */
+/* 1G — Abschnittsüberschriften und Trennlinien
+   Traits, Actions, Bonus Actions, Reactions usw. übernehmen die
+   Akzentfarbe. Eine neue Farbe benötigt hier keine eigene Regel. */
+.page .monster.monster h3,
+.page .monster.monster h4,
+.page .monster.monster h5 {
+  margin: 9px 0 3px;
+  padding: 0 0 2px;
+  color: var(--sb-heading);
+  font-family: var(--sb-font-heading);
+  font-variant: small-caps;
+  font-weight: bold;
+  font-size: 3.7mm;
+  letter-spacing: 0;
+  line-height: 1.12;
+  border: 0;
+  border-bottom: 1.5px solid var(--sb-rule);
+  -webkit-text-stroke: 0.1px var(--sb-heading);
+  text-shadow: none;
+  text-indent: 0;
+  break-after: avoid;
+}
+.page .monster.monster h3:first-of-type { margin-top: 14px; }
+.page .monster.monster h4 { font-size: 3.5mm; }
+.page .monster.monster h5 { font-size: 3.2mm; }
+.page .monster.monster hr {
+  width: 100%;
+  height: 1.5px;
+  margin: 5px 0;
+  visibility: visible;
+  border: none;
+  background: var(--sb-rule);
+  opacity: 0.65;
+}
+
+/* 5.5e stats markup. The .stats panel has no fill of its own; its
+   body shows the fixed white/black paper color of the parent block. */
+/* 1H — Wertebereiche (stats, block)
+   Transparente Unterelemente: der Hintergrund des Stat Blocks bleibt
+   sichtbar und wird nicht versehentlich durch eine zweite Fläche ersetzt. */
+.page .monster.monster .block {
+  margin-top: 0;
+  min-width: 0;
+  background: transparent;
+  color: var(--sb-body);
+}
+.page .monster.monster .stats {
+  display: block;
+  margin: 5px 0 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--sb-body);
+  min-width: 0;
+  break-inside: avoid;
+}
+.page .monster.monster .stats p {
+  margin: 0 0 2px;
+  padding: 0;
+}
+/* Vitals: AC/Initiative/HP/Speed, two side-by-side columns. */
+/* 1I — AC, Initiative, HP, Speed
+   Zweispaltige Anordnung; verwendet dieselbe Textfarbe wie der Block. */
+.page .monster.monster .stats .vitals {
+  columns: 2;
+  column-gap: 8px;
+  column-fill: balance;
+  margin: 0 0 3px;
+  padding: 0;
+  background: transparent;
+  color: var(--sb-body);
+  break-inside: avoid;
+}
+.page .monster.monster .stats .vitals p {
+  break-inside: avoid;
+  margin: 0 0 2px;
+}
+
+/* Generic tables inside stat blocks only (spell lists, actions, etc.). */
+/* 1J — Allgemeine Tabellen
+   Außerhalb von .stats .tables greifen --sb-row-odd und --sb-row-even.
+   Es wird absichtlich nur innerhalb des Stat Blocks gestylt. */
+.page .monster.monster table {
+  width: 100%;
+  margin: 4px 0;
+  padding: 0;
+  color: var(--sb-body);
+  font-family: var(--sb-font-body);
+  font-size: inherit;
+  line-height: 1.15;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: none;
+  background: transparent;
+}
+.page .monster.monster table thead,
+.page .monster.monster table tbody { background: transparent; }
+.page .monster.monster table th {
+  color: var(--sb-secondary);
+  background: transparent;
+  font-weight: bold;
+  text-shadow: none;
+}
+.page .monster.monster table tbody tr {
+  background: var(--sb-row-even);
+}
+.page .monster.monster table tbody tr:nth-of-type(odd) {
+  background: var(--sb-row-odd);
+}
+.page .monster.monster table th,
+.page .monster.monster table td {
+  box-sizing: border-box;
+  border: none;
+  padding: 0.7mm;
+  vertical-align: middle;
+}
+.page .monster.monster table td {
+  color: var(--sb-body);
+  background: transparent;
+}
+
+/* 2024 ability scores: three separate 4-column tables, each with
+   two rows (STR/INT, DEX/WIS, CON/CHA), labeled Mod and Save.
+   Grid replaces relying on inherited generic table/column CSS. */
+/* 1K — Attributtabellen (unabhängig von der Farbpalette)
+   Drei Markdown-Tabellen: STR/INT, DEX/WIS, CON/CHA.
+   In jeder Tabelle stehen Name, Attributwert, Mod, Save.
+   So bilden alle drei Tabellen gemeinsam genau zwei Attributzeilen.
+   ACHTUNG: CSS kennt die Bedeutung des Zelltextes nicht. Es färbt
+   anhand der Position (erste/zweite Datenzeile, Spalte 1–4).
+   Die Datenzeilen in jedem Stat Block müssen daher richtig sortiert sein.
+
+   Erste Datenzeile:  STR       DEX       CON
+   Zweite Datenzeile: INT       WIS       CHA
+
+   Homebrewery-Markdown-Muster:
+   {{tables
+   | | | Mod | Save |
+   |:-|--:|--:|--:|
+   | STR | 14 | +2 | +2 |
+   | INT | 10 | +0 | +0 |
+
+   | | | Mod | Save |
+   |:-|--:|--:|--:|
+   | DEX | 12 | +1 | +1 |
+   | WIS | 12 | +1 | +1 |
+
+   | | | Mod | Save |
+   |:-|--:|--:|--:|
+   | CON | 16 | +3 | +3 |
+   | CHA | 8 | -1 | -1 |
+   }}
+   Diese Reihenfolge für jedes neue Theme beibehalten. */
+.page .monster.monster .stats .tables {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 5px;
+  columns: auto;
+  margin: 2px 0 6px;
+  padding: 0;
+  background: transparent;
+  break-inside: avoid;
+}
+.page .monster.monster .stats .tables table {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0 1.5px;
+  font-size: 2.65mm;
+  line-height: 1.1;
+  background: transparent;
+  color: var(--sb-body);
+  break-inside: avoid;
+}
+.page .monster.monster .stats .tables table th {
+  position: static;
+  top: auto;
+  padding: 0 1px 1px;
+  color: var(--sb-secondary);
+  background: transparent;
+  font-weight: normal;
+  font-size: 8px;
+  line-height: 1.1;
+  letter-spacing: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+.page .monster.monster .stats .tables table th:nth-of-type(1) { width: 28%; }
+.page .monster.monster .stats .tables table th:nth-of-type(2) { width: 21%; }
+.page .monster.monster .stats .tables table th:nth-of-type(3) { width: 25%; }
+.page .monster.monster .stats .tables table th:nth-of-type(4) { width: 26%; }
+.page .monster.monster .stats .tables table tbody tr {
+  background: transparent;
+}
+.page .monster.monster .stats .tables table td {
+  padding: 2px 1px;
+  text-align: center;
+  color: var(--sb-body);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+/* 1L — Verteilung der vier Tabellenfarben
+   Die erste Regel färbt zunächst alle vier Zellen der oberen Zeile
+   mit Physical Dark; die spezifischere nachfolgende Regel überschreibt
+   nur die ersten beiden Zellen (Name, Wert) mit Physical Light.
+   Die unteren zwei Regeln verfahren analog mit Mental Dark/Light.
+   odd = ungerade Datenzeilen, even = gerade Datenzeilen in tbody.
+   -n+2 = die ersten zwei Zellen, daher Mod/Save bleiben unverändert. */
+.page .monster.monster .stats .tables table tbody tr:nth-of-type(odd) td {
+  background: var(--sb-table-odd-value);
+}
+.page .monster.monster .stats .tables table tbody tr:nth-of-type(odd) td:nth-of-type(-n+2) {
+  background: var(--sb-table-odd-label);
+  font-weight: bold;
+  font-variant: small-caps;
+}
+.page .monster.monster .stats .tables table tbody tr:nth-of-type(even) td {
+  background: var(--sb-table-even-value);
+}
+.page .monster.monster .stats .tables table tbody tr:nth-of-type(even) td:nth-of-type(-n+2) {
+  background: var(--sb-table-even-label);
+  font-weight: bold;
+  font-variant: small-caps;
+}
+.page .monster.monster .stats .tables table td:first-child {
+  text-align: left;
+  padding-left: 3px;
+}
+
+/* --------------------------------------------------------------------
+   2. MONOCHROMATIC STANDARD COLOR CALCULATIONS
+   The uncolored fallback above is left intact. Any palette or mode
+   class activates the monochrome calculations. Mode-only blocks use
+   neutral gray; custom hues use an inline --sb-base.
+   -------------------------------------------------------------------- */
+/* 2A — REGISTER MONOCHROM + BASIS
+   Ein neues Monochrom-Preset ohne sb-custom muss in dieser Liste stehen.
+   Auch die bisherigen thematischen Multitone-Namen stehen hier aus
+   Kompatibilitätsgründen. Für selbst registrierte Multitone-Presets
+   kann dieselbe Klasse hier ebenfalls ergänzt werden.
+   Bei Registrierung eine Zeile .sb-mono-dein-thema, vor einem anderen
+   Listenelement hinzufügen, Kommas beachten. Mit sb-custom oder
+   sb-multitone als Aktivierungsklasse ist keine Änderung nötig. */
+.page .monster:is(
+  .sb-rainbow-blue,
+  .sb-rainbow-deep-blue,
+  .sb-rainbow-teal,
+  .sb-rainbow-lime,
+  .sb-rainbow-amber,
+  .sb-rainbow-orange,
+  .sb-rainbow-red,
+  .sb-rainbow-raspberry,
+  .sb-becmi-basic,
+  .sb-becmi-expert,
+  .sb-becmi-companion,
+  .sb-becmi-master,
+  .sb-becmi-immortals,
+  .sb-witcher-ocean,
+  .sb-witcher-burgundy,
+  .sb-witcher-ochre,
+  .sb-witcher-blood-red,
+  .sb-witcher-emerald,
+  .sb-witcher-violet,
+  .sb-witcher-olive,
+  .sb-witcher-steel,
+  .sb-witcher-charcoal,
+  .sb-witcher-deep-violet,
+  .sb-neon-red,
+  .sb-neon-orange,
+  .sb-neon-yellow,
+  .sb-neon-acid-yellow,
+  .sb-neon-lime,
+  .sb-neon-mint,
+  .sb-neon-cyan,
+  .sb-neon-electric-blue,
+  .sb-neon-ultraviolet,
+  .sb-neon-magenta,
+  .sb-multitone,
+  .sb-multi-silver-and-blood,
+  .sb-multi-gold-and-sapphire,
+  .sb-multi-arcane-frost,
+  .sb-multi-royal-concord,
+  .sb-multi-karameikan-eagle,
+  .sb-multi-crimson-choir,
+  .sb-multi-forest-warden,
+  .sb-multi-ember-and-ash,
+  .sb-multi-sun-and-moon,
+  .sb-multi-ocean-storm,
+  .sb-multi-venom-and-void,
+  .sb-multi-desert-mirage,
+  .sb-multi-autumn-hunt,
+  .sb-multi-steel-and-stone,
+  .sb-multi-prismatic,
+  .sb-multi-neon-signal,
+  .sb-custom,
+  .sb-standard,
+  .sb-pastel,
+  .sb-intense,
+  .sb-dark
+) {
+/* 2B — Farbmischung für Standard
+   color-mix(in srgb, FARBE X%, ZIEL): X Prozent Eingangsfarbe,
+   Rest Zielfarbe. Mit Weiß mischen = heller, mit Schwarz = dunkler.
+   Monochrome Themes brauchen deshalb nur --sb-base. Die Prozentwerte
+   sind systemweit; nur ändern, wenn ALLE Monochrom-Themes anders
+   aussehen sollen. Einzelne Themes in Abschnitt 3 ändern/ergänzen. */
+  --sb-pigment: color-mix(in srgb, var(--sb-base) 82%, #000);
+  --sb-paper: #FFFFFF;
+  --sb-body: color-mix(in srgb, var(--sb-pigment) 15%, #000);
+  --sb-heading: color-mix(in srgb, var(--sb-pigment) 52%, #000);
+  --sb-secondary: color-mix(in srgb, var(--sb-pigment) 48%, #000);
+  --sb-border: color-mix(in srgb, var(--sb-pigment) 82%, #000);
+  --sb-rule: color-mix(in srgb, var(--sb-pigment) 72%, #000);
+  --sb-shadow: color-mix(in srgb, var(--sb-pigment) 40%, transparent);
+  --sb-table-odd-label: color-mix(in srgb, var(--sb-pigment) 18%, #fff);
+  --sb-table-odd-value: color-mix(in srgb, var(--sb-pigment) 26%, #fff);
+  --sb-table-even-label: color-mix(in srgb, var(--sb-pigment) 24%, #fff);
+  --sb-table-even-value: color-mix(in srgb, var(--sb-pigment) 34%, #fff);
+  --sb-row-odd: var(--sb-table-odd-label);
+  --sb-row-even: var(--sb-table-even-label);
+
+}
+
+/* 3A — MONOCHROME THEMES HINZUFÜGEN
+   Jede Zeile setzt eine Basisfarbe ausschließlich für diese Klasse.
+   Vorlage: .page .monster.sb-mono-dein-thema { --sb-base: #HEX; }
+   Mit sb-custom ist die neue Definition sofort nutzbar; ohne sb-custom
+   muss die Klasse in der Aktivierungsliste von Abschnitt 2 stehen.
+   Bei fast schwarzer Ausgangsfarbe kann zusätzlich --sb-pigment:
+   #444444; nötig sein, um unterscheidbare Abstufungen zu erhalten
+   (siehe BECMI Master). Keine individuellen Modusregeln erforderlich. */
+/* 3. PALETTES — exact sampled / printed reference colors */
+
+/* RAINBOW class palette */
+.page .monster.sb-rainbow-blue { --sb-base: #448AFF; } /* Blue — Blau */
+.page .monster.sb-rainbow-deep-blue { --sb-base: #1465C0; } /* Deep Blue — Tiefblau */
+.page .monster.sb-rainbow-teal { --sb-base: #009688; } /* Teal — Petrol */
+.page .monster.sb-rainbow-lime { --sb-base: #8CC249; } /* Lime — Lindgrün */
+.page .monster.sb-rainbow-amber { --sb-base: #FFC107; } /* Amber — Bernsteingelb */
+.page .monster.sb-rainbow-orange { --sb-base: #FF9800; } /* Orange — Orange */
+.page .monster.sb-rainbow-red { --sb-base: #F54336; } /* Red — Rot */
+.page .monster.sb-rainbow-raspberry { --sb-base: #AC1457; } /* Raspberry — Himbeerrot */
+
+/* BECMI class palette */
+.page .monster.sb-becmi-basic { --sb-base: #D30411; } /* Basic — Rot */
+.page .monster.sb-becmi-expert { --sb-base: #0C4CA8; } /* Expert — Blau */
+.page .monster.sb-becmi-companion { --sb-base: #387470; } /* Companion — Blaugrün */
+.page .monster.sb-becmi-master { --sb-base: #010101; --sb-pigment: #444444; } /* Master — Schwarz */
+.page .monster.sb-becmi-immortals { --sb-base: #9D8F83; } /* Immortals — Taupe */
+
+/* WITCHER class palette */
+.page .monster.sb-witcher-ocean { --sb-base: #0070A2; } /* Ocean — Ozeanblau */
+.page .monster.sb-witcher-burgundy { --sb-base: #A10044; } /* Burgundy — Burgunderrot */
+.page .monster.sb-witcher-ochre { --sb-base: #81631E; } /* Ochre — Ocker */
+.page .monster.sb-witcher-blood-red { --sb-base: #A20003; } /* Blood Red — Blutrot */
+.page .monster.sb-witcher-emerald { --sb-base: #00882D; } /* Emerald — Smaragdgrün */
+.page .monster.sb-witcher-violet { --sb-base: #5300A2; } /* Violet — Violett */
+.page .monster.sb-witcher-olive { --sb-base: #515426; } /* Olive — Dunkles Oliv */
+.page .monster.sb-witcher-steel { --sb-base: #A0AFB3; } /* Steel — Stahlgrau */
+.page .monster.sb-witcher-charcoal { --sb-base: #333333; } /* Charcoal — Anthrazit */
+.page .monster.sb-witcher-deep-violet { --sb-base: #5300A0; } /* Deep Violet — Tiefviolett */
+
+/* NEON class palette */
+.page .monster.sb-neon-red { --sb-base: #FF0100; } /* Red — Neonrot */
+.page .monster.sb-neon-orange { --sb-base: #FF8801; } /* Orange — Neonorange */
+.page .monster.sb-neon-yellow { --sb-base: #FFD301; } /* Yellow — Neongelb */
+.page .monster.sb-neon-acid-yellow { --sb-base: #DFFF0A; } /* Acid Yellow — Schwefelgelb */
+.page .monster.sb-neon-lime { --sb-base: #A1FF09; } /* Lime — Neonlimette */
+.page .monster.sb-neon-mint { --sb-base: #0AFE9A; } /* Mint — Neonmint */
+.page .monster.sb-neon-cyan { --sb-base: #0AEFFF; } /* Cyan — Neoncyan */
+.page .monster.sb-neon-electric-blue { --sb-base: #137DF4; } /* Electric Blue — Elektroblau */
+.page .monster.sb-neon-ultraviolet { --sb-base: #590AFF; } /* Ultraviolet — Neonviolett */
+.page .monster.sb-neon-magenta { --sb-base: #BD0BFF; } /* Magenta — Neonmagenta */
+
+/* 4A — MONOCHROME MODI
+   Standard: ohne Modifikator oder mit sb-standard.
+   Pastell: geringere Pigmentanteile, helle Zellen.
+   Intensiv: höhere Pigmentanteile, kräftigere Zellen.
+   Dark: schwarze Fläche, helle Schrift, dunkle Zellen.
+   Diese Regeln gelten für alle passenden Stat Blocks zugleich.
+   Multitone überschreibt die entsprechenden Werte in Abschnitt 6B.
+   Möglichst nur einen Modus pro Stat Block verwenden; sb-dark gewinnt
+   innerhalb dieses Moduls bei gleichzeitiger Angabe mehrerer Modi. */
+/* 4. TONAL MODIFIERS
+   Standard is the base mode; no extra class is needed.
+   These rules intentionally follow the palette declarations. */
+
+/* PASTEL — pure white paper, subtle alternating cells. */
+.page .monster.sb-pastel {
+  --sb-paper: #FFFFFF;
+  --sb-border: color-mix(in srgb, var(--sb-pigment) 75%, #000);
+  --sb-rule: color-mix(in srgb, var(--sb-pigment) 65%, #000);
+  --sb-table-odd-label: color-mix(in srgb, var(--sb-pigment) 8%, #fff);
+  --sb-table-odd-value: color-mix(in srgb, var(--sb-pigment) 15%, #fff);
+  --sb-table-even-label: color-mix(in srgb, var(--sb-pigment) 12%, #fff);
+  --sb-table-even-value: color-mix(in srgb, var(--sb-pigment) 21%, #fff);
+}
+
+/* INTENSE — pure white paper, stronger cell contrast. */
+.page .monster.sb-intense {
+  --sb-paper: #FFFFFF;
+  --sb-border: color-mix(in srgb, var(--sb-pigment) 72%, #000);
+  --sb-rule: color-mix(in srgb, var(--sb-pigment) 64%, #000);
+  --sb-table-odd-label: color-mix(in srgb, var(--sb-pigment) 30%, #fff);
+  --sb-table-odd-value: color-mix(in srgb, var(--sb-pigment) 46%, #fff);
+  --sb-table-even-label: color-mix(in srgb, var(--sb-pigment) 39%, #fff);
+  --sb-table-even-value: color-mix(in srgb, var(--sb-pigment) 54%, #fff);
+}
+
+/* DARK — all main text is light; suitable for on-screen reading.
+   Higher ink/toner usage expected when printing. */
+.page .monster.sb-dark {
+  --sb-paper: #000000;
+  --sb-body: color-mix(in srgb, var(--sb-pigment) 4%, #fff);
+  --sb-heading: color-mix(in srgb, var(--sb-pigment) 25%, #fff);
+  --sb-secondary: color-mix(in srgb, var(--sb-pigment) 18%, #fff);
+  --sb-border: color-mix(in srgb, var(--sb-pigment) 48%, #fff);
+  --sb-rule: color-mix(in srgb, var(--sb-pigment) 44%, #fff);
+  --sb-shadow: color-mix(in srgb, #000 45%, transparent);
+  --sb-table-odd-label: color-mix(in srgb, var(--sb-pigment) 37%, #000);
+  --sb-table-odd-value: color-mix(in srgb, var(--sb-pigment) 51%, #000);
+  --sb-table-even-label: color-mix(in srgb, var(--sb-pigment) 44%, #000);
+  --sb-table-even-value: color-mix(in srgb, var(--sb-pigment) 58%, #000);
+}
+
+/* --------------------------------------------------------------------
+   5. FIXED BACKGROUND / DARK PRIORITY
+   The actual background is literal black or white, not a tint.
+   The !important is limited to the block background so a later normal
+   background shorthand in another stylesheet cannot reapply parchment.
+   The frame and unframed/wide variants share this same rule.
+   -------------------------------------------------------------------- */
+/* 5A — FESTER HINTERGRUND
+   Diese !important-Regel schaltet ausschließlich die eigentliche
+   Stat-Block-Fläche auf #000000. Ohne sb-dark bleibt der Block #FFFFFF.
+   --sb-paper ist eine semantische/kompatible Variable; alleinige
+   Änderung dieser Variable ändert den erzwungenen Hintergrund nicht.
+   Neue Themes sollen keine eigene background-Regel definieren. */
+.page .monster.monster.sb-dark {
+  background: #000000 !important;
+}
+
+/* Custom example:
+   {{monster,frame,sb-custom,--sb-base:#6F284E
+   ...
+   }}
+   For a custom near-black pigment, #444444 gives visible dark cell
+   gradations.
+   No global :root variables or additional CSS files are needed.
+   ==================================================================== */
+
+
+/* ====================================================================
+   6. MULTITONE ENGINE — FIVE-COLOR PALETTES (V4.3)
+   One accent + four fixed ability-cell colors in Standard mode.
+
+                          Ability name + score        Mod + Save
+   Row 1 STR / DEX / CON  --sb-physical-light         --sb-physical-dark
+   Row 2 INT / WIS / CHA  --sb-mental-light           --sb-mental-dark
+
+   Native Homebrewery V3 markup: three adjacent tables, each with
+   one header and two body rows. Use STR/INT, DEX/WIS, CON/CHA.
+   The row-based selectors cannot infer ability names from text.
+   Older STR/DEX, CON/INT, WIS/CHA markup must be rearranged.
+
+   Example custom palette (all variables on the block-opening line):
+   {{monster,frame,sb-multitone,--sb-accent-color:#52316C,--sb-physical-light:#F1E0E2,--sb-physical-dark:#DAB4B8,--sb-mental-light:#E0E8F4,--sb-mental-dark:#B8CCE5
+   ...
+   }}
+   No need to add sb-multitone to a named sb-multi-* palette.
+   To keep the four-color rule, V4.1 individual ability overrides and
+   global label/value overrides have been retired. Custom accent,
+   physical/mental source hues and optional frame hue remain supported.
+   The previous D&D55 slot variable names are accepted as inline aliases.
+   Background: #FFFFFF except sb-dark = #000000.
+   ==================================================================== */
+
+/* 6-REGISTER 1/4 — MULTITONE-ENGINE / STANDARD
+   Hier jede neue eigenständig verwendbare sb-multi-* Klasse ergänzen.
+   Zusätzlich REGISTER 2/4, 3/4 und 4/4 in Abschnitt 6B erweitern.
+   Die Klasse sb-multitone ist bereits enthalten: mit dieser Aktivierungs-
+   klasse genügt eine neue Definition am Ende der Datei (siehe 7B).
+   Die vorhandenen :is(.neuer-name, .alter-name)-Einträge sind Aliase;
+   für eine neue Klasse reicht eine normale Zeile .sb-multi-dein-thema, */
+.page .monster.monster:is(
+  .sb-multitone,
+  .sb-multi-silver-and-blood,
+  .sb-multi-gold-and-sapphire,
+  .sb-multi-arcane-frost,
+  .sb-multi-royal-concord,
+  .sb-multi-karameikan-eagle,
+  .sb-multi-crimson-choir,
+  .sb-multi-forest-warden,
+  .sb-multi-ember-and-ash,
+  .sb-multi-sun-and-moon,
+  .sb-multi-ocean-storm,
+  .sb-multi-venom-and-void,
+  .sb-multi-desert-mirage,
+  .sb-multi-autumn-hunt,
+  .sb-multi-steel-and-stone,
+  .sb-multi-prismatic,
+  .sb-multi-neon-signal,
+  :is(.sb-multi-antique-parchment, .sb-multi-dnd55-core),
+  :is(.sb-multi-crimson-and-sage, .sb-multi-dnd55-crimson),
+  :is(.sb-multi-scarlet-and-ivory, .sb-multi-dnd55-scarlet),
+  :is(.sb-multi-copper-and-moss, .sb-multi-dnd55-copper),
+  :is(.sb-multi-amber-and-lichen, .sb-multi-dnd55-amber),
+  :is(.sb-multi-gilded-laurel, .sb-multi-dnd55-royal-gold),
+  :is(.sb-multi-olive-and-lavender, .sb-multi-dnd55-olive),
+  :is(.sb-multi-forest-mist, .sb-multi-dnd55-forest),
+  :is(.sb-multi-emerald-and-opal, .sb-multi-dnd55-emerald),
+  :is(.sb-multi-tidal-mist, .sb-multi-dnd55-teal),
+  :is(.sb-multi-sapphire-and-seafoam, .sb-multi-dnd55-sapphire),
+  :is(.sb-multi-indigo-and-pearl, .sb-multi-dnd55-royal-blue),
+  :is(.sb-multi-amethyst-and-mint, .sb-multi-dnd55-amethyst),
+  :is(.sb-multi-plum-and-sage, .sb-multi-dnd55-plum),
+  :is(.sb-multi-rose-and-lavender, .sb-multi-dnd55-rose),
+  :is(.sb-multi-espresso-and-sage, .sb-multi-dnd55-espresso),
+  :is(.sb-multi-slate-and-lilac, .sb-multi-dnd55-slate),
+  :is(.sb-multi-obsidian-and-pearl, .sb-multi-dnd55-obsidian)
+) {
+/* 6C — Lokale Standard- und Kompatibilitätswerte
+   initial deaktiviert optionale ältere Farbvariablen pro Block.
+   Das verhindert, dass ungesetzte Werte aus Elterncontainern geerbt
+   werden. var(--alt, var(--neu)) verwendet den neuen Wert, wenn der
+   alte nicht gesetzt wurde. Für neue Themes die fünf aktuellen
+   --sb-accent-color / --sb-physical-* / --sb-mental-* Werte verwenden.
+   --sb-title-color (alt), --sb-physical-color und --sb-mental-color
+   sind weiterhin als Ausgangsfarben für sb-multitone nutzbar. */
+  /* Reset optional compatibility inputs locally to prevent inheritance. */
+  --sb-title-color: initial;
+  --sb-frame-color: initial;
+  --sb-physical-color: var(--sb-base);
+  --sb-mental-color: #466C8B;
+  --sb-dnd55-accent: initial;
+  --sb-dnd55-ability-yellow: initial;
+  --sb-dnd55-ability-red: initial;
+  --sb-dnd55-ability-green: initial;
+  --sb-dnd55-ability-purple: initial;
+  --sb-dnd55-border: initial;
+  --sb-dnd55-text: initial;
+  --sb-dnd55-muted-text: initial;
+
+  /* Custom defaults; a named preset supplies all five explicit values. */
+  --sb-accent-color: var(--sb-title-color, var(--sb-base));
+  --sb-physical-light: color-mix(in srgb, var(--sb-physical-color) 18%, #FFFFFF);
+  --sb-physical-dark: color-mix(in srgb, var(--sb-physical-color) 40%, #FFFFFF);
+  --sb-mental-light: color-mix(in srgb, var(--sb-mental-color) 18%, #FFFFFF);
+  --sb-mental-dark: color-mix(in srgb, var(--sb-mental-color) 40%, #FFFFFF);
+
+/* 6D — Interne Ausgabefarben (nicht in neuen Presets anfassen)
+   pl = Physical Light, pd = Physical Dark,
+   ml = Mental Light, md = Mental Dark.
+   --sb-mt-accent und --sb-mt-frame werden für Überschriften,
+   Trennlinien und Rahmen verwendet. Ältere DND55-Variablen haben
+   Vorrang, falls ausdrücklich gesetzt; daher nicht beide Systeme
+   gleichzeitig für dieselbe Farbrolle definieren. */
+  /* Read the canonical five slots (or optional legacy D&D55 inputs). */
+  --sb-mt-accent: var(--sb-dnd55-accent, var(--sb-accent-color));
+  --sb-mt-pl: var(--sb-dnd55-ability-yellow, var(--sb-physical-light));
+  --sb-mt-pd: var(--sb-dnd55-ability-red, var(--sb-physical-dark));
+  --sb-mt-ml: var(--sb-dnd55-ability-green, var(--sb-mental-light));
+  --sb-mt-md: var(--sb-dnd55-ability-purple, var(--sb-mental-dark));
+  --sb-mt-frame: var(--sb-dnd55-border, var(--sb-frame-color, var(--sb-mt-accent)));
+
+  /* One accent serves title, headings, links and separators. */
+  --sb-paper: #FFFFFF;
+  --sb-heading: var(--sb-mt-accent);
+  --sb-rule: var(--sb-heading);
+  --sb-border: var(--sb-mt-frame);
+  --sb-shadow: color-mix(in srgb, var(--sb-mt-frame) 35%, transparent);
+  --sb-body: var(--sb-dnd55-text, #000000);
+  --sb-secondary: var(--sb-dnd55-muted-text, #67665F);
+
+  /* Canonical ability routing uses the base module's row/column selectors.
+     All three physical label/score pairs match; likewise physical Mod/Save
+     and the two mental groups. No per-ability hue routing remains. */
+  --sb-table-odd-label: var(--sb-mt-pl);
+  --sb-table-odd-value: var(--sb-mt-pd);
+  --sb-table-even-label: var(--sb-mt-ml);
+  --sb-table-even-value: var(--sb-mt-md);
+  --sb-row-odd: var(--sb-table-odd-label);
+  --sb-row-even: var(--sb-table-even-label);
+}
+
+/* 6E — Optionaler neutraler Rahmen
+   Die 18 klassischen Paletten verwenden #8E8883 als Rahmen, während
+   die thematischen Paletten standardmäßig die Akzentfarbe nutzen.
+   Eigene Palette optional in diese Liste aufnehmen ODER in der
+   eigenen Definition --sb-frame-color: #8E8883; ergänzen.
+   Diese Variable ist optional und keine fünfte Tabellenfarbe.
+   Der Rahmen wird in Dark automatisch für Schwarz aufgehellt. */
+.page .monster.monster:is(
+  :is(.sb-multi-antique-parchment, .sb-multi-dnd55-core),
+  :is(.sb-multi-crimson-and-sage, .sb-multi-dnd55-crimson),
+  :is(.sb-multi-scarlet-and-ivory, .sb-multi-dnd55-scarlet),
+  :is(.sb-multi-copper-and-moss, .sb-multi-dnd55-copper),
+  :is(.sb-multi-amber-and-lichen, .sb-multi-dnd55-amber),
+  :is(.sb-multi-gilded-laurel, .sb-multi-dnd55-royal-gold),
+  :is(.sb-multi-olive-and-lavender, .sb-multi-dnd55-olive),
+  :is(.sb-multi-forest-mist, .sb-multi-dnd55-forest),
+  :is(.sb-multi-emerald-and-opal, .sb-multi-dnd55-emerald),
+  :is(.sb-multi-tidal-mist, .sb-multi-dnd55-teal),
+  :is(.sb-multi-sapphire-and-seafoam, .sb-multi-dnd55-sapphire),
+  :is(.sb-multi-indigo-and-pearl, .sb-multi-dnd55-royal-blue),
+  :is(.sb-multi-amethyst-and-mint, .sb-multi-dnd55-amethyst),
+  :is(.sb-multi-plum-and-sage, .sb-multi-dnd55-plum),
+  :is(.sb-multi-rose-and-lavender, .sb-multi-dnd55-rose),
+  :is(.sb-multi-espresso-and-sage, .sb-multi-dnd55-espresso),
+  :is(.sb-multi-slate-and-lilac, .sb-multi-dnd55-slate),
+  :is(.sb-multi-obsidian-and-pearl, .sb-multi-dnd55-obsidian)
+) {
+  /* Preserve the neutral frame from the provided 5.5e reference palettes. */
+  --sb-frame-color: #8E8883;
+}
+
+/* 6A — MULTITONE-PRESETS: HIER FARBWERTE BEARBEITEN
+   Fünf Pflichtwerte je Theme in der Normaldarstellung:
+   1. --sb-accent-color: dunkle, gut lesbare Akzentfarbe.
+   2. --sb-physical-light: obere Zeile, Name und Attributwert.
+   3. --sb-physical-dark:  obere Zeile, Mod und Save.
+   4. --sb-mental-light:   untere Zeile, Name und Attributwert.
+   5. --sb-mental-dark:    untere Zeile, Mod und Save.
+   Beide hellen Farben sollten heller sein als BEIDE dunkleren
+   Tabellenfarben. Dennoch müssen alle vier auf Weiß in Standard,
+   Pastell und Intensiv gut mit schwarzer Schrift lesbar sein.
+   Die vier Werte werden im Standardmodus exakt übernommen.
+   Die anderen Modi berechnen ihre Werte daraus automatisch.
+   Beispiel: neuen Block aus 7B kopieren und diese fünf Werte ersetzen.
+   Für neue alleinstehende Presets den Block HIER vor Abschnitt 6B
+   einfügen und die vier Register ergänzen (siehe 7C). */
+/* 6A. All 34 five-color presets — exact Standard table-cell HEX values. */
+/* Silver & Blood */
+.page .monster.monster.sb-multi-silver-and-blood {
+  --sb-accent-color: #8C2635; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #EED8DB; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #D69FA7; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #E0E3E6; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #B2BBC2; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Gold & Sapphire */
+.page .monster.monster.sb-multi-gold-and-sapphire {
+  --sb-accent-color: #244C83; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #ECE6DA; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #D1C2A3; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #D8E1EE; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #9FB6D6; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Arcane Frost */
+.page .monster.monster.sb-multi-arcane-frost {
+  --sb-accent-color: #255F9B; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #DAE8EC; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #A4C7D0; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #D8DEEE; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #9EAFD6; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Royal Concord */
+.page .monster.monster.sb-multi-royal-concord {
+  --sb-accent-color: #52316C; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #ECDADB; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #D1A3A6; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #D9DFED; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #A1B1D3; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Karameikan Eagle */
+.page .monster.monster.sb-multi-karameikan-eagle {
+  --sb-accent-color: #623C78; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #EBDBDB; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #CFA6A7; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #ECE6DA; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #D1C2A3; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Crimson Choir */
+.page .monster.monster.sb-multi-crimson-choir {
+  --sb-accent-color: #8A2045; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #F3D3D3; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #E29294; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #E9DAEB; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #C8A5CF; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Forest Warden */
+.page .monster.monster.sb-multi-forest-warden {
+  --sb-accent-color: #315D47; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #E9E5DD; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #CABEAA; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #DDE9E3; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #ABC9BA; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Ember & Ash */
+.page .monster.monster.sb-multi-ember-and-ash {
+  --sb-accent-color: #A63D25; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #F0E1D6; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #DBB499; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #E0E3E6; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #B2BAC2; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Sun & Moon */
+.page .monster.monster.sb-multi-sun-and-moon {
+  --sb-accent-color: #44568F; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #EEE7D8; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #D6C49F; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #DCDFEA; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #A9B1CB; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Ocean Storm */
+.page .monster.monster.sb-multi-ocean-storm {
+  --sb-accent-color: #1465C0; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #D3F3F0; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #92E2DB; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #D3E2F3; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #93B8E1; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Venom & Void */
+.page .monster.monster.sb-multi-venom-and-void {
+  --sb-accent-color: #5300A2; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #E6EDD9; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #C1D2A2; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #E3D3F3; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #BB92E2; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Desert Mirage */
+.page .monster.monster.sb-multi-desert-mirage {
+  --sb-accent-color: #81631E; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #EAE4DC; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #CCBEA8; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #D3E9F3; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #92C9E2; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Autumn Hunt */
+.page .monster.monster.sb-multi-autumn-hunt {
+  --sb-accent-color: #8E3B33; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #EFE2D7; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #D8B89C; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #E9EADC; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #CACCA8; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Steel & Stone */
+.page .monster.monster.sb-multi-steel-and-stone {
+  --sb-accent-color: #405466; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #E6E3E0; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #C2BAB2; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #DEE3E7; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #AFBBC5; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Prismatic */
+.page .monster.monster.sb-multi-prismatic {
+  --sb-accent-color: #5300A2; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #F3D5D3; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #E29892; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #D3DFF3; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #92B0E2; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Neon Signal */
+.page .monster.monster.sb-multi-neon-signal {
+  --sb-accent-color: #BD0BFF; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #F3E4D3; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #E2BD92; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #D3E2F3; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #92B8E2; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Antique Parchment — legacy alias: sb-multi-dnd55-core */
+.page .monster.monster:is(.sb-multi-antique-parchment, .sb-multi-dnd55-core) {
+  --sb-accent-color: #76332D; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #E8E3D5; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #D9D0CA; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #D2D6CC; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #CBC6C8; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Crimson & Sage — legacy alias: sb-multi-dnd55-crimson */
+.page .monster.monster:is(.sb-multi-crimson-and-sage, .sb-multi-dnd55-crimson) {
+  --sb-accent-color: #8B2635; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #F2E3D0; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #E6C6C9; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #D7DED6; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #D8C8D5; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Scarlet & Ivory — legacy alias: sb-multi-dnd55-scarlet */
+.page .monster.monster:is(.sb-multi-scarlet-and-ivory, .sb-multi-dnd55-scarlet) {
+  --sb-accent-color: #B23428; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #F4E6C8; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #EAC9BE; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #DCE2C8; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #DCCCD9; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Copper & Moss — legacy alias: sb-multi-dnd55-copper */
+.page .monster.monster:is(.sb-multi-copper-and-moss, .sb-multi-dnd55-copper) {
+  --sb-accent-color: #92552F; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #EFE0CC; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #DFC8B8; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #D6DECA; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #D8CCD0; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Amber & Lichen — legacy alias: sb-multi-dnd55-amber */
+.page .monster.monster:is(.sb-multi-amber-and-lichen, .sb-multi-dnd55-amber) {
+  --sb-accent-color: #956317; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #F3E6C5; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #E4CDAF; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #DDE2C5; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #D9CDD0; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Gilded Laurel — legacy alias: sb-multi-dnd55-royal-gold */
+.page .monster.monster:is(.sb-multi-gilded-laurel, .sb-multi-dnd55-royal-gold) {
+  --sb-accent-color: #8A711F; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #F1E9CC; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #DDD1AB; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #D9E1D2; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #D3CBDA; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Olive & Lavender — legacy alias: sb-multi-dnd55-olive */
+.page .monster.monster:is(.sb-multi-olive-and-lavender, .sb-multi-dnd55-olive) {
+  --sb-accent-color: #59652E; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #E8E7C9; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #D6D8B5; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #D2E0C9; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #CCC9D8; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Forest Mist — legacy alias: sb-multi-dnd55-forest */
+.page .monster.monster:is(.sb-multi-forest-mist, .sb-multi-dnd55-forest) {
+  --sb-accent-color: #345C3C; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #E5E9D1; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #CADCCB; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #CEE0DB; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #D4CDD8; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Emerald & Opal — legacy alias: sb-multi-dnd55-emerald */
+.page .monster.monster:is(.sb-multi-emerald-and-opal, .sb-multi-dnd55-emerald) {
+  --sb-accent-color: #126B51; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #DCEAD6; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #BDDCD0; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #CFE5E4; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #D3D0E0; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Tidal Mist — legacy alias: sb-multi-dnd55-teal */
+.page .monster.monster:is(.sb-multi-tidal-mist, .sb-multi-dnd55-teal) {
+  --sb-accent-color: #24666C; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #DEEBE3; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #BDD9D9; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #D6E4EF; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #D4CCE0; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Sapphire & Seafoam — legacy alias: sb-multi-dnd55-sapphire */
+.page .monster.monster:is(.sb-multi-sapphire-and-seafoam, .sb-multi-dnd55-sapphire) {
+  --sb-accent-color: #285587; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #E4EAF4; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #C6D7EB; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #D2E6E2; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #D7D1E6; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Indigo & Pearl — legacy alias: sb-multi-dnd55-royal-blue */
+.page .monster.monster:is(.sb-multi-indigo-and-pearl, .sb-multi-dnd55-royal-blue) {
+  --sb-accent-color: #34468B; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #E4E5F3; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #C7CDEB; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #D5E3E9; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #DAD0E8; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Amethyst & Mint — legacy alias: sb-multi-dnd55-amethyst */
+.page .monster.monster:is(.sb-multi-amethyst-and-mint, .sb-multi-dnd55-amethyst) {
+  --sb-accent-color: #67448C; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #EBE1F2; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #D9C6E6; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #D3E1DD; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #DDD1E8; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Plum & Sage — legacy alias: sb-multi-dnd55-plum */
+.page .monster.monster:is(.sb-multi-plum-and-sage, .sb-multi-dnd55-plum) {
+  --sb-accent-color: #703D67; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #EFE0EB; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #DEC4D6; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #D8E2D9; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #D6CEE5; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Rose & Lavender — legacy alias: sb-multi-dnd55-rose */
+.page .monster.monster:is(.sb-multi-rose-and-lavender, .sb-multi-dnd55-rose) {
+  --sb-accent-color: #A04869; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #F4E3E8; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #E8C6D4; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #DCE5D8; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #E0D0E8; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Espresso & Sage — legacy alias: sb-multi-dnd55-espresso */
+.page .monster.monster:is(.sb-multi-espresso-and-sage, .sb-multi-dnd55-espresso) {
+  --sb-accent-color: #654637; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #EDE4D8; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #DBCABB; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #D7DDCF; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #D4CDD2; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Slate & Lilac — legacy alias: sb-multi-dnd55-slate */
+.page .monster.monster:is(.sb-multi-slate-and-lilac, .sb-multi-dnd55-slate) {
+  --sb-accent-color: #46566B; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #E5E8ED; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #CAD2DE; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #D5DFDC; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #D6D1DC; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* Obsidian & Pearl — legacy alias: sb-multi-dnd55-obsidian */
+.page .monster.monster:is(.sb-multi-obsidian-and-pearl, .sb-multi-dnd55-obsidian) {
+  --sb-accent-color: #303038; /* Akzent: Name, Überschriften, Linien */
+  --sb-physical-light: #E6E5E8; /* STR/DEX/CON: Name + Wert (hell) */
+  --sb-physical-dark: #CBCAD0; /* STR/DEX/CON: Mod + Save (dunkler) */
+  --sb-mental-light: #D8DCDA; /* INT/WIS/CHA: Name + Wert (hell) */
+  --sb-mental-dark: #D7D1DE; /* INT/WIS/CHA: Mod + Save (dunkler) */
+}
+
+/* 6B. Tonal modifiers — preserve role order and two distinct pairs. */
+/* 6-REGISTER 2/4 — MULTITONE / SB-PASTEL
+   Neue alleinstehende Klasse in dieser Liste ergänzen.
+   Mischt jede Tabellenfarbe zu 55% mit Weiß (Rest 45% Weiß).
+   Kein zusätzliches Preset für diesen Modus nötig. */
+.page .monster.monster:is(
+  .sb-multitone,
+  .sb-multi-silver-and-blood,
+  .sb-multi-gold-and-sapphire,
+  .sb-multi-arcane-frost,
+  .sb-multi-royal-concord,
+  .sb-multi-karameikan-eagle,
+  .sb-multi-crimson-choir,
+  .sb-multi-forest-warden,
+  .sb-multi-ember-and-ash,
+  .sb-multi-sun-and-moon,
+  .sb-multi-ocean-storm,
+  .sb-multi-venom-and-void,
+  .sb-multi-desert-mirage,
+  .sb-multi-autumn-hunt,
+  .sb-multi-steel-and-stone,
+  .sb-multi-prismatic,
+  .sb-multi-neon-signal,
+  :is(.sb-multi-antique-parchment, .sb-multi-dnd55-core),
+  :is(.sb-multi-crimson-and-sage, .sb-multi-dnd55-crimson),
+  :is(.sb-multi-scarlet-and-ivory, .sb-multi-dnd55-scarlet),
+  :is(.sb-multi-copper-and-moss, .sb-multi-dnd55-copper),
+  :is(.sb-multi-amber-and-lichen, .sb-multi-dnd55-amber),
+  :is(.sb-multi-gilded-laurel, .sb-multi-dnd55-royal-gold),
+  :is(.sb-multi-olive-and-lavender, .sb-multi-dnd55-olive),
+  :is(.sb-multi-forest-mist, .sb-multi-dnd55-forest),
+  :is(.sb-multi-emerald-and-opal, .sb-multi-dnd55-emerald),
+  :is(.sb-multi-tidal-mist, .sb-multi-dnd55-teal),
+  :is(.sb-multi-sapphire-and-seafoam, .sb-multi-dnd55-sapphire),
+  :is(.sb-multi-indigo-and-pearl, .sb-multi-dnd55-royal-blue),
+  :is(.sb-multi-amethyst-and-mint, .sb-multi-dnd55-amethyst),
+  :is(.sb-multi-plum-and-sage, .sb-multi-dnd55-plum),
+  :is(.sb-multi-rose-and-lavender, .sb-multi-dnd55-rose),
+  :is(.sb-multi-espresso-and-sage, .sb-multi-dnd55-espresso),
+  :is(.sb-multi-slate-and-lilac, .sb-multi-dnd55-slate),
+  :is(.sb-multi-obsidian-and-pearl, .sb-multi-dnd55-obsidian)
+).sb-pastel {
+  --sb-table-odd-label: color-mix(in srgb, var(--sb-mt-pl) 55%, #FFFFFF);
+  --sb-table-odd-value: color-mix(in srgb, var(--sb-mt-pd) 55%, #FFFFFF);
+  --sb-table-even-label: color-mix(in srgb, var(--sb-mt-ml) 55%, #FFFFFF);
+  --sb-table-even-value: color-mix(in srgb, var(--sb-mt-md) 55%, #FFFFFF);
+}
+
+/* 6-REGISTER 3/4 — MULTITONE / SB-INTENSE
+   Neue alleinstehende Klasse in dieser Liste ergänzen.
+   Mischt 76% der jeweiligen Tabellenfarbe mit 24% Akzentfarbe.
+   Kein zusätzliches Preset für diesen Modus nötig. */
+.page .monster.monster:is(
+  .sb-multitone,
+  .sb-multi-silver-and-blood,
+  .sb-multi-gold-and-sapphire,
+  .sb-multi-arcane-frost,
+  .sb-multi-royal-concord,
+  .sb-multi-karameikan-eagle,
+  .sb-multi-crimson-choir,
+  .sb-multi-forest-warden,
+  .sb-multi-ember-and-ash,
+  .sb-multi-sun-and-moon,
+  .sb-multi-ocean-storm,
+  .sb-multi-venom-and-void,
+  .sb-multi-desert-mirage,
+  .sb-multi-autumn-hunt,
+  .sb-multi-steel-and-stone,
+  .sb-multi-prismatic,
+  .sb-multi-neon-signal,
+  :is(.sb-multi-antique-parchment, .sb-multi-dnd55-core),
+  :is(.sb-multi-crimson-and-sage, .sb-multi-dnd55-crimson),
+  :is(.sb-multi-scarlet-and-ivory, .sb-multi-dnd55-scarlet),
+  :is(.sb-multi-copper-and-moss, .sb-multi-dnd55-copper),
+  :is(.sb-multi-amber-and-lichen, .sb-multi-dnd55-amber),
+  :is(.sb-multi-gilded-laurel, .sb-multi-dnd55-royal-gold),
+  :is(.sb-multi-olive-and-lavender, .sb-multi-dnd55-olive),
+  :is(.sb-multi-forest-mist, .sb-multi-dnd55-forest),
+  :is(.sb-multi-emerald-and-opal, .sb-multi-dnd55-emerald),
+  :is(.sb-multi-tidal-mist, .sb-multi-dnd55-teal),
+  :is(.sb-multi-sapphire-and-seafoam, .sb-multi-dnd55-sapphire),
+  :is(.sb-multi-indigo-and-pearl, .sb-multi-dnd55-royal-blue),
+  :is(.sb-multi-amethyst-and-mint, .sb-multi-dnd55-amethyst),
+  :is(.sb-multi-plum-and-sage, .sb-multi-dnd55-plum),
+  :is(.sb-multi-rose-and-lavender, .sb-multi-dnd55-rose),
+  :is(.sb-multi-espresso-and-sage, .sb-multi-dnd55-espresso),
+  :is(.sb-multi-slate-and-lilac, .sb-multi-dnd55-slate),
+  :is(.sb-multi-obsidian-and-pearl, .sb-multi-dnd55-obsidian)
+).sb-intense {
+  --sb-table-odd-label: color-mix(in srgb, var(--sb-mt-pl) 76%, var(--sb-mt-accent));
+  --sb-table-odd-value: color-mix(in srgb, var(--sb-mt-pd) 76%, var(--sb-mt-accent));
+  --sb-table-even-label: color-mix(in srgb, var(--sb-mt-ml) 76%, var(--sb-mt-accent));
+  --sb-table-even-value: color-mix(in srgb, var(--sb-mt-md) 76%, var(--sb-mt-accent));
+}
+
+/* 6-REGISTER 4/4 — MULTITONE / SB-DARK
+   Neue alleinstehende Klasse in dieser Liste ergänzen.
+   Mischt helle Zellen zu 37% und dunkle Zellen zu 25% mit Schwarz. Helle Schrift sowie aufgehellte Überschriften/Rahmen sichern Lesbarkeit.
+   Kein zusätzliches Preset für diesen Modus nötig. */
+.page .monster.monster:is(
+  .sb-multitone,
+  .sb-multi-silver-and-blood,
+  .sb-multi-gold-and-sapphire,
+  .sb-multi-arcane-frost,
+  .sb-multi-royal-concord,
+  .sb-multi-karameikan-eagle,
+  .sb-multi-crimson-choir,
+  .sb-multi-forest-warden,
+  .sb-multi-ember-and-ash,
+  .sb-multi-sun-and-moon,
+  .sb-multi-ocean-storm,
+  .sb-multi-venom-and-void,
+  .sb-multi-desert-mirage,
+  .sb-multi-autumn-hunt,
+  .sb-multi-steel-and-stone,
+  .sb-multi-prismatic,
+  .sb-multi-neon-signal,
+  :is(.sb-multi-antique-parchment, .sb-multi-dnd55-core),
+  :is(.sb-multi-crimson-and-sage, .sb-multi-dnd55-crimson),
+  :is(.sb-multi-scarlet-and-ivory, .sb-multi-dnd55-scarlet),
+  :is(.sb-multi-copper-and-moss, .sb-multi-dnd55-copper),
+  :is(.sb-multi-amber-and-lichen, .sb-multi-dnd55-amber),
+  :is(.sb-multi-gilded-laurel, .sb-multi-dnd55-royal-gold),
+  :is(.sb-multi-olive-and-lavender, .sb-multi-dnd55-olive),
+  :is(.sb-multi-forest-mist, .sb-multi-dnd55-forest),
+  :is(.sb-multi-emerald-and-opal, .sb-multi-dnd55-emerald),
+  :is(.sb-multi-tidal-mist, .sb-multi-dnd55-teal),
+  :is(.sb-multi-sapphire-and-seafoam, .sb-multi-dnd55-sapphire),
+  :is(.sb-multi-indigo-and-pearl, .sb-multi-dnd55-royal-blue),
+  :is(.sb-multi-amethyst-and-mint, .sb-multi-dnd55-amethyst),
+  :is(.sb-multi-plum-and-sage, .sb-multi-dnd55-plum),
+  :is(.sb-multi-rose-and-lavender, .sb-multi-dnd55-rose),
+  :is(.sb-multi-espresso-and-sage, .sb-multi-dnd55-espresso),
+  :is(.sb-multi-slate-and-lilac, .sb-multi-dnd55-slate),
+  :is(.sb-multi-obsidian-and-pearl, .sb-multi-dnd55-obsidian)
+).sb-dark {
+  --sb-paper: #000000;
+  --sb-body: #FFFFFF;
+  --sb-secondary: #CCCCCC;
+  --sb-heading: color-mix(in srgb, var(--sb-mt-accent) 35%, #FFFFFF);
+  --sb-border: color-mix(in srgb, var(--sb-mt-frame) 55%, #FFFFFF);
+  --sb-rule: var(--sb-heading);
+  --sb-shadow: rgba(0, 0, 0, 0.45);
+  --sb-table-odd-label: color-mix(in srgb, var(--sb-mt-pl) 37%, #000000);
+  --sb-table-odd-value: color-mix(in srgb, var(--sb-mt-pd) 25%, #000000);
+  --sb-table-even-label: color-mix(in srgb, var(--sb-mt-ml) 37%, #000000);
+  --sb-table-even-value: color-mix(in srgb, var(--sb-mt-md) 25%, #000000);
+}
+
+
+
+/* ====================================================================
+   7. ERWEITERUNGSVORLAGEN — DIREKT KOPIERBAR
+   ====================================================================
+
+   Die folgenden Muster sind absichtlich auskommentiert. Sie verändern
+   das Stylesheet erst, wenn du den gewünschten Regelblock außerhalb
+   dieses Kommentars einfügst (ohne die Kommentarzeichen).
+   Die Beispielnamen sind Vorschläge, keine aktiven Presets.
+
+   ---------------------------------------------------------------
+   7A — NEUES MONOCHROMES THEME (EINE BASISFARBE)
+   ---------------------------------------------------------------
+
+   Beispiel: Violet Mist
+
+   .page .monster.monster.sb-mono-violet-mist {
+     --sb-base: #7856A0;
+   }
+
+   Anwendung — Blocköffnung im Homebrewery-Dokument:
+
+   {{monster,frame,sb-custom,sb-mono-violet-mist
+   ...
+   }}
+   {{monster,frame,sb-custom,sb-mono-violet-mist,sb-pastel
+   ...
+   }}
+   {{monster,frame,sb-custom,sb-mono-violet-mist,sb-intense
+   ...
+   }}
+   {{monster,frame,sb-custom,sb-mono-violet-mist,sb-dark
+   ...
+   }}
+
+   WICHTIG: Mit sb-custom ist keine Registrierung erforderlich.
+   Basisfarbe in CSS einmal definieren, beliebig oft wiederverwenden.
+   Für die Schreibweise {{monster,frame,sb-mono-violet-mist
+   ohne sb-custom: Klasse zusätzlich in Abschnitt 2 registrieren.
+   Wenn du sie dort registrierst, funktionieren alle vier Modi auch
+   ohne sb-custom. Abschnitt 4 und 5 bleiben unverändert.
+
+   ---------------------------------------------------------------
+   7B — NEUES MULTITONE-THEME (AKZENT + VIER TABELLENFARBEN)
+   ---------------------------------------------------------------
+
+   Beispiel: Frost & Gold
+
+   .page .monster.monster.sb-multi-frost-and-gold {
+     --sb-accent-color:   #315D83;
+     --sb-physical-light: #F1E7CA;
+     --sb-physical-dark:  #DBCAA2;
+     --sb-mental-light:   #E0EEF3;
+     --sb-mental-dark:    #B6D1DF;
+   }
+
+   Farbrollen:
+   Akzent   #315D83 = dunkles Blau für Titel, Abschnitte und Linien.
+   PL       #F1E7CA = helles Gold für STR/DEX/CON (Name/Wert).
+   PD       #DBCAA2 = dunkleres Gold für STR/DEX/CON (Mod/Save).
+   ML       #E0EEF3 = helles Eisblau für INT/WIS/CHA (Name/Wert).
+   MD       #B6D1DF = dunkleres Eisblau für INT/WIS/CHA (Mod/Save).
+
+   Optional innerhalb dieses Blocks:
+   --sb-frame-color: #8E8883;
+   Ohne diese Angabe entspricht der Rahmen der Akzentfarbe.
+
+   Anwendung — mit Aktivierungsklasse sb-multitone:
+
+   {{monster,frame,sb-multitone,sb-multi-frost-and-gold
+   ...
+   }}
+   {{monster,frame,sb-multitone,sb-multi-frost-and-gold,sb-pastel
+   ...
+   }}
+   {{monster,frame,sb-multitone,sb-multi-frost-and-gold,sb-intense
+   ...
+   }}
+   {{monster,frame,sb-multitone,sb-multi-frost-and-gold,sb-dark
+   ...
+   }}
+
+   Mit sb-multitone ist KEINE Registrierung notwendig. Du kannst diese
+   Definition einfach nach dem importierten Modul einfügen.
+
+   ---------------------------------------------------------------
+   7C — OPTIONAL: VOLLSTÄNDIG REGISTRIERTES MULTITONE-PRESET
+   ---------------------------------------------------------------
+
+   Soll das neue Theme wie die vorhandenen Presets mit nur einer
+   Farbklasse funktionieren? Dann:
+
+   1. Den Fünf-Farben-Block aus 7B in Abschnitt 6A einfügen,
+      VOR Abschnitt 6B. Nicht in die :is()-Listen hineinkopieren.
+
+   2. In den folgenden vier Selektorlisten eine neue Zeile hinzufügen:
+      .sb-multi-frost-and-gold,
+
+      Suche (Strg+F) nach:
+      6-REGISTER 1/4   -> Standard / Engine
+      6-REGISTER 2/4   -> Pastell
+      6-REGISTER 3/4   -> Intensiv
+      6-REGISTER 4/4   -> Dunkel
+
+      Die Zeile als weiteres Listenelement direkt vor einem
+      vorhandenen Eintrag einfügen; das Komma ist notwendig.
+      Vorbild z.B. .sb-multi-silver-and-blood,
+
+   3. Optional für dieselbe Registrierungskonvention wie ältere
+      thematische Themes die neue Klasse auch in Abschnitt 2A ergänzen.
+      Die Multitone-Engine in Abschnitt 6 ist für die fünf Farben und
+      Modi maßgeblich; die Monochrom-Liste ist dafür nicht erforderlich.
+
+   4. Dann funktioniert die vereinfachte Blocköffnung:
+
+      {{monster,frame,sb-multi-frost-and-gold
+      ...
+      }}
+      {{monster,frame,sb-multi-frost-and-gold,sb-dark
+      ...
+      }}
+
+   5. Wenn du eine ältere Klasse umbenennen willst, behalte beide Namen
+      als Alias mit :is(.sb-multi-neuer-name, .sb-multi-alter-name).
+      In allen Aktivierungslisten und der Preset-Definition denselben
+      Alias-Eintrag verwenden. Eine Alias-Regel definiert KEINE
+      zusätzliche Farbpalette, sondern nur einen weiteren Namen.
+
+   ---------------------------------------------------------------
+   7D — INDIVIDUELLE FARBEN NUR FÜR EINEN STAT BLOCK
+   ---------------------------------------------------------------
+
+   Monochrom (keine neue CSS-Regel nötig):
+   {{monster,frame,sb-custom,--sb-base:#7856A0
+   ...
+   }}
+
+   Multitone (keine neue CSS-Regel nötig):
+   {{monster,frame,sb-multitone,--sb-accent-color:#315D83,--sb-physical-light:#F1E7CA,--sb-physical-dark:#DBCAA2,--sb-mental-light:#E0EEF3,--sb-mental-dark:#B6D1DF
+   ...
+   }}
+
+   Alle Variablen auf derselben Öffnungszeile, keine Leerzeichen in
+   Klassennamen. Ein Modus kann als weitere Klasse ergänzt werden.
+   Beispiel: sb-multitone,sb-dark,--sb-accent-color usw.
+   Inline-Variablen überschreiben die normalen Preset-Variablen.
+
+   ---------------------------------------------------------------
+   7E — CHECKLISTE FÜR NEUE THEMES
+   ---------------------------------------------------------------
+
+   [ ] Eindeutiger Klassenname ohne Leerzeichen gewählt.
+   [ ] Monochrom: ein HEX-Wert; Multitone: fünf HEX-Werte.
+   [ ] Alle vier Tabellenfarben untereinander unterscheidbar.
+   [ ] Beide helleren Zellen tatsächlich heller als beide dunkleren.
+   [ ] Text lesbar (für kleinen Text möglichst Kontrast 4,5:1 oder höher).
+   [ ] Standard, Pastell, Intensiv und Dark einzeln ausprobiert.
+   [ ] Hintergrund weiterhin rein weiß bzw. rein schwarz.
+   [ ] STR/INT, DEX/WIS, CON/CHA korrekt als drei Tabellen gesetzt.
+   [ ] Mehrere verschiedene Stat Blocks auf derselben Seite geprüft.
+   [ ] Bei Einzelklassen alle relevanten Aktivierungslisten ergänzt.
+   [ ] Kein bestehender Klassenname versehentlich doppelt definiert.
+
+   Wichtige Fehlersuche:
+   - Neues Theme bleibt grau: sb-custom bzw. sb-multitone fehlt oder
+     die eigenständige Klasse wurde nicht in den Listen registriert.
+   - Pastell/Intensiv/Dark sieht monochrom statt multitone aus:
+     entsprechende Register in 6B fehlen oder sb-multitone fehlt.
+   - STR/DEX/CON haben unterschiedliche Farben: Tabellenzeilen prüfen;
+     die CSS-Regeln erwarten STR/INT, DEX/WIS, CON/CHA.
+   - Hintergrund unerwünscht eingefärbt: alte fremde Monster-Regeln,
+     insbesondere weitere !important-Hintergründe, prüfen.
+   - Unlesbare Akzentfarbe: Akzentwert abdunkeln, nicht pauschal die
+     globale Textfarbe ändern. Dark-Modus separat testen.
+   - Eine eigene neue Definition ganz am Dateiende kann wegen der
+     CSS-Kaskade auch spätere Regeln beeinflussen. Bei Erweiterungen
+     dort nur Basisvariablen bzw. die fünf Farbrollen definieren.
+   ==================================================================== */
+
+/* END — import this module once; no external dependencies. */
