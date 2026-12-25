@@ -1,0 +1,1336 @@
+/* ==========================================================================
+   HOMEBREWERY V3 — MARKUP-KIT · STANDALONE / LAYOUTNEUTRAL
+   55 Module · eine Basisklasse pro Objekt · lokale Farben im Markdown
+   Einfügen in den Style Editor oder als eigenständiges CSS-Modul einbinden.
+   Enthält ausschließlich Markup-Elemente und lokale Hilfsklassen.
+   Kein externer Import, kein globales Seitenlayout, keine globalen
+   Listen- oder Codeblock-Regeln und keine Statblock-Stile.
+   Die .page-Selektoren dienen ausschließlich der Eingrenzung auf den
+   Homebrewery-Dokumentbereich und verändern die Seite selbst nicht.
+   Ein vorhandenes Seitentheme bestimmt Format, Spalten und Ränder.
+
+   --hb-color   Akzent / Hauptfarbe
+   --hb-bg      optionale Hintergrundfarbe
+   --hb-text    optionale Schriftfarbe
+   --hb-border  optionale Rahmenfarbe (bei Objekten mit Rahmen)
+   Beispiel: {{hb-label,--hb-color:#673a98,--hb-text:#fff Rare}}
+   Die Werte der 116 früheren Kategorien bleiben als Farbreferenz erhalten.
+   Neue Basisklasse: hb-habitat (Modul 55); habitat bleibt als Alias nutzbar.
+   Konstruktive Hilfsklassen (z. B. Titel und Host) bleiben eigenständige
+   Objekte. Farb- und Zustandsvarianten benötigen keine zusätzlichen Klassen.
+   ========================================================================== */
+
+/* ==========================================================================
+   ANLEITUNG — VERWENDUNG, ANPASSUNG UND ERWEITERUNG
+   ==========================================================================
+
+   1. INSTALLATION
+      Den Inhalt in den Homebrewery-Style-Editor (Renderer V3) übernehmen.
+      Das CSS stylt nur ausgewählte hb-Elemente innerhalb von .page. Es setzt
+      weder Papierformat noch Spaltenzahl, Rand oder globale Statblock-Styles.
+      Eigene Seiten- und Statblock-Themes können separat eingebunden werden.
+      Anordnung und verfügbare Breite hängen vom Seitentheme ab.
+
+   2. HOMEBREWERY-MARKDOWN: INLINE UND BLOCK
+      Inline-Syntax (ein Element innerhalb eines Absatzes):
+        {{hb-label,--hb-color:#673a98,--hb-text:#ffffff Rare}}
+
+      Block-Syntax (Öffnungszeile, Inhalt, eigene Abschlusszeile):
+        {{hb-callout,--hb-color:#673a98,--hb-bg:#f0e7fc
+        **Hinweis:** Hier steht der Inhalt.
+        }}
+
+      Mehrere Parameter durch Kommas trennen, jeweils Name:Wert.
+      Der Klassenname steht zuerst, danach lokale CSS-Variablen.
+      Für echte semantische HTML-Elemente (z. B. tr, td, ul, details, figure)
+      und data-Attribute ist die HTML-Syntax die eindeutige Alternative:
+        <span class="hb-label" style="--hb-color:#673a98;--hb-text:#fff;">Rare</span>
+
+      Leerzeichen oder komplexe CSS-Werte, die Kommas enthalten, sind im
+      style-Attribut einfacher zu verwenden. Text mit HTML-Sonderzeichen
+      bei Bedarf korrekt maskieren. In einem Roh-HTML-Block wird Markdown
+      nicht zwangsläufig wie außerhalb verarbeitet; HTML-Tags verwenden.
+
+   3. FARBVARIABLEN — GRUNDPRINZIP
+      --hb-color : Akzentfarbe (je nach Modul Rahmen, Text, Symbol, Fläche).
+      --hb-bg    : explizite Hintergrundfarbe, sofern das Modul sie ausliest.
+      --hb-text  : explizite Schriftfarbe, sofern das Modul sie ausliest.
+      --hb-border: explizite Rahmenfarbe, sofern das Modul sie ausliest.
+      var(--hb-color,#999999) verwendet #999999 als Fallback, wenn keine
+      lokale oder geerbte Variable angegeben ist. Die Variablen werden in
+      CSS an Nachfahren vererbt; deshalb Farbwerte möglichst am gewünschten
+      Element oder an dessen vorgesehenem Host setzen. Ein Kind kann einen
+      geerbten Wert erneut lokal überschreiben.
+      color-mix(in srgb, Akzent 18%, white) mischt den Akzent zu 18 % mit
+      Weiß zu 82 %. So entsteht eine helle Fläche in derselben Farbfamilie.
+      --hb-bg übernimmt Vorrang vor diesem automatisch erzeugten Hintergrund.
+      Nicht jede Variable wird von jeder Klasse ausgewertet. Die Modulkommentare
+      nennen die tatsächlich verwendeten Variablen und die Wirkung.
+      Bei dunklen Flächen --hb-text bewusst hell wählen, bei hellen Flächen
+      eine dunkle Schrift. Eine automatische Kontrastprüfung erfolgt nicht.
+
+   4. SPEZIALVARIABLEN — SCHNELLREFERENZ
+      --hb-title-text   : Titel- bzw. Hervorhebungsfarbe in bestimmten Boxen.
+      --hb-body-text    : Textfarbe von Faltbox und Section Plate.
+      --hb-key-text     : Label-Farbe im Key-Value-Element.
+      --hb-meta-text    : Metadatenfarbe im Content Header.
+      --hb-tooltip-text : Schrift in der eingeblendeten Glossardefinition.
+      --hb-icon         : CSS-String für das Alert-Symbol, etwa "!".
+      --hb-icon-text    : Schriftfarbe des Alert-Symbols.
+      --hb-icon-show    : inline-block (sichtbar) oder none (versteckt).
+      --hb-close-show   : inline-block oder none für das dekorative x.
+      --hb-left-pad     : linker Innenabstand der Alert-Box, z. B. 30px.
+      --hb-right-pad    : rechter Innenabstand der Alert-Box, z. B. 23px.
+      --hb-dot          : inline-block oder none für den Chip-Punkt.
+      --hb-radius       : Stempel- bzw. Rahmenabrundung, z. B. 50% oder 4px.
+      --hb-size         : Stempelbreite und Mindesthöhe, z. B. 58px.
+      --hb-value        : Meter-Füllstand als Prozentwert, z. B. 75%.
+      --hb-style        : Linien-/Rahmenart, z. B. solid, dashed, dotted, double.
+      --hb-thickness    : Liniendicke, z. B. 2px.
+      --hb-direction    : 1 (rechts) oder -1 (links) beim Pointer.
+      --hb-arrow-left   : linke Position des Pointer-Pfeils, z. B. 100%.
+      --hb-arrow-right  : rechte Position, z. B. auto oder 100%.
+      --hb-opacity      : Wasserzeichen-Deckkraft, z. B. .18 (0 bis 1).
+      --hb-reveal       : Hintergrund der bei Hover enthüllten Passage.
+      --hb-swatch-width : Breite des Farbfelds, z. B. 20px.
+      --hb-swatch-height: Höhe des Farbfelds, z. B. 10px.
+      --hb-font-family  : lokale Schriftfamilie des Habitat Subheadings.
+      --hb-gradient-end : Endfarbe des Habitat-Farbverlaufs (#ffffff).
+      --hb-gradient-stop: Position seiner Endfarbe (Standard 300%).
+      Keine dieser Spezialvariablen steuert das globale Seitenlayout.
+
+   5. CSS LESEN UND ÄNDERN
+      .page .hb-xyz    : nur das Markup-Objekt innerhalb einer Brew-Seite.
+      :is(A,B)        : eine Regel für mehrere Selektoren gleichzeitig.
+      > p / > span    : ausschließlich direkte Kinder eines Elements.
+      :hover          : Darstellung während Mausberührung.
+      ::before/::after: automatisch erzeugte Dekoration vor/nach Inhalt.
+                        Diese Inhalte benötigen keinen eigenen HTML-Text.
+      [data-...]      : Attributselektor, nutzt einen Wert aus dem HTML.
+      margin          : Abstand nach außen; padding: Abstand nach innen.
+      border          : Rahmen; border-radius: Eckenabrundung.
+      font            : zusammengefasste Schrift-Eigenschaften.
+      px ist ein CSS-Pixel, pt ein typografischer Punkt, % relativ zum
+      Bezugsmaß, em relativ zur Schriftgröße. Längen passend zur Spalte wählen.
+      display:block = eigener Block; inline / inline-block = im Textfluss.
+      flex / grid innerhalb eines Objekts ändern nur dessen interne Anordnung.
+      break-inside:avoid versucht Umbrüche innerhalb eines Objekts zu vermeiden,
+      garantiert aber bei übergroßen Elementen keine vollständige Einpassung.
+      @media print gilt nur beim Drucken; visuelle PDF-Effekte können von den
+      Browser-Druckeinstellungen abhängen. print-color-adjust:exact ist eine
+      Bitte an den Browser, die Farben auch beim Druck möglichst zu erhalten.
+
+   6. EIGENE FARBSCHEMATA HINZUFÜGEN (OHNE ÄNDERUNG DES CSS)
+      Beispiel "Campaign Canon":
+        {{hb-label,--hb-color:#673a98,--hb-text:#ffffff Campaign Canon}}
+        {{hb-callout,--hb-color:#673a98,--hb-bg:#f0e7fc,--hb-text:#141414
+        **Canon:** Dieser Eintrag gehört zum verbindlichen Setting.
+        }}
+      Für jedes neue Schema Akzent, Hintergrund und geeignete Textfarben
+      festlegen. Danach nur die lokalen Werte im Markdown austauschen.
+      Die 116 Farbreferenzen am Dateiende sind ein Muster für neue Einträge.
+      Sie sind Kommentare, keine zur Laufzeit definierten Farbklassen.
+      Ein zusätzlicher Katalogeintrag allein erzeugt daher keine CSS-Klasse.
+
+   7. EIGENES MARKUP-MODUL ERGÄNZEN
+      Neue Klasse mit hb-Präfix und eindeutigem Namen wählen; Selektor auf
+      .page begrenzen. Akzentfarbe als lokale Variable mit Fallback verwenden.
+      Beispiel einer zusätzlichen, NICHT bereits aktiven CSS-Regel:
+        .page .hb-my-note {
+          display:block;
+          padding:4px 6px;
+          border-left:3px solid var(--hb-color,#285c89);
+          background:var(--hb-bg,color-mix(in srgb,var(--hb-color,#285c89) 12%,white));
+          color:var(--hb-text,#141414);
+        }
+      Diese Regel außerhalb dieses Kommentars ans Ende der CSS-Datei kopieren.
+      Dann im Markdown nutzen:
+        {{hb-my-note,--hb-color:#285c89 Eigene Notiz}}
+      Bei Bedarf in die gemeinsamen Selektoren unterhalb dieser Anleitung
+      aufnehmen, z. B. für Absatzabstände oder Umbruchverhalten.
+      Keine globalen .page-Regeln ergänzen, wenn das Kit layoutneutral bleiben
+      soll. Neue Dekorationen und Druckverhalten immer in der Brew-Vorschau
+      prüfen. Namenskonflikte mit anderen hb-Erweiterungen vermeiden.
+
+   8. ZUSTÄNDE UND DRUCK
+      data-checked, data-on, data-ref, data-num, data-count, data-text und
+      data-icon sind echte HTML-Attribute; Werte werden im jeweiligen Modul
+      beschrieben. Statische Markierungen ändern sich nicht durch Anklicken.
+      Ausnahme: details.hb-fold verwendet das native Auf-/Zuklappen des
+      Browsers. Für eine sichtbare Druckfassung das Attribut open ergänzen.
+      Hover-Effekte sind nicht mit sicherer Zugriffskontrolle gleichzusetzen.
+      Verdeckter Text bleibt im Dokument enthalten.
+   ========================================================================== */
+
+
+/* ==========================================================================
+   GEMEINSAME BASISREGELN — LOKALE GRÖSSEN UND UMBRUCHVERHALTEN
+   ==========================================================================
+
+   [class^="hb-"] / [class*=" hb-"] erkennt hb-Klassen am Anfang oder
+   innerhalb einer Klassenliste. box-sizing:border-box rechnet Innenabstand
+   und Rahmen in die Breite ein. min-width:0, max-width:100% und
+   overflow-wrap:anywhere erlauben auch längeren Begriffen, sich an die
+   verfügbare Breite anzupassen. Die beiden print-color-adjust-Regeln
+   begünstigen den Erhalt der Farben beim Drucken.
+
+   Die Blockliste soll zusammengehörige Objekte mit break-inside:avoid
+   innerhalb einer Spalte halten und normalen Zeilenumbruch erlauben.
+   Die Inline-Liste reduziert die Maximalbreite um einen kleinen Puffer
+   für die Außenabstände. Nur direkte Absätze in den angegebenen Boxen
+   erhalten einheitliche, kompakte Abstände und geerbte Textfarbe.
+   Der letzte Absatz besitzt unten keinen zusätzlichen Absatzabstand.
+   Diese Regeln wirken auf hb-Elemente, nicht auf das globale Seitenlayout.
+   ========================================================================== */
+.page :is([class^="hb-"],[class*=" hb-"]) { box-sizing:border-box; min-width:0; max-width:100%; overflow-wrap:anywhere; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+.page :is(.hb-callout,.hb-alert,.hb-aside,.hb-bubble,.hb-tabbox,.hb-legend,.hb-meter,.hb-annot,.hb-plate,.hb-definition,.hb-provenance,.hb-comment,.hb-review,.hb-content-header,.hb-watermark-host,.hb-corner-host,.hb-banner,.hb-sidehead,.hb-table-caption,.hb-ins-block,.hb-del-block,.hb-number-note,.hb-note-series,.hb-figure,.hb-fold) { break-inside:avoid; width:auto; white-space:normal; }
+.page :is(.hb-label,.hb-chip,.hb-pill,.hb-count,.hb-kv,.hb-kbd,.hb-status,.hb-stamp,.hb-pointer,.hb-scrap,.hb-tab,.hb-legend-item,.hb-source-tag,.hb-version,.hb-approval,.hb-flag,.hb-swatch,.hb-badge-host,.hb-ref,.hb-rating,.hb-term) { max-width:calc(100% - 8px); white-space:normal; }
+.page :is(.hb-callout,.hb-alert,.hb-aside,.hb-annot,.hb-plate,.hb-definition,.hb-comment,.hb-content-header,.hb-review,.hb-bubble,.hb-scrap) > p { margin:2px 0; text-indent:0; color:inherit; }
+.page :is(.hb-callout,.hb-alert,.hb-aside,.hb-annot,.hb-plate,.hb-definition,.hb-comment,.hb-content-header,.hb-review,.hb-bubble,.hb-scrap) > p:last-child { margin-bottom:0; }
+
+/* ------------------------------------------------------------------------
+   01 — Callouts — Hervorgehobene Hinweisbox
+   ------------------------------------------------------------------------
+   Verwendung: Längere Hinweise, Regelerklärungen, Lore und redaktionelle Notizen.
+   Die linke 4px-Akzentleiste bildet den wichtigsten visuellen Orientierungspunkt.
+   Farbe: --hb-color = Leiste (#999999); --hb-border überschreibt nur die
+   Leiste; --hb-bg = Fläche (sonst 18 % Akzent + Weiß); --hb-text = Text (#141414).
+   Abstand: margin trennt die Box vom Text, padding schafft Innenabstand.
+   Beispiel:
+     {{hb-callout,--hb-color:#673a98,--hb-bg:#f0e7fc
+     **Hinweis:** Dieser Absatz ist Teil einer Hausregel.
+     }}
+   ------------------------------------------------------------------------ */
+.page .hb-callout { display:block; margin:3px 1px 5px; padding:4px 6px; border-left:4px solid var(--hb-border,var(--hb-color,#999999)); background:var(--hb-bg,color-mix(in srgb,var(--hb-color,#999999) 18%,white)); color:var(--hb-text,#141414); font-size:8.5pt; line-height:1.3; }
+
+/* ------------------------------------------------------------------------
+   02 — Alerts — Status- und Warnhinweise
+   ------------------------------------------------------------------------
+   Eine Alert-Box enthält eine seitliche Akzentleiste, einen dünnen Rahmen und
+   ein optionales rundes Symbol. Die Überschrift .hb-alert-title wird großgeschrieben.
+   --hb-color = Akzent/Symbol; --hb-border = dünner Außenrahmen (sonst 40 % Akzent);
+   --hb-bg = Fläche (sonst 13 % Akzent); --hb-text = Inhalt; --hb-icon-text = Symbolschrift.
+   ::before erzeugt standardmäßig "i"; data-icon im echten HTML überschreibt es.
+   --hb-icon-show:none versteckt das Symbol; --hb-left-pad:7px reduziert dann
+   den reservierten Innenabstand. --hb-close-show:inline-block zeigt das dekorative
+   Schließ-X; --hb-right-pad:23px reserviert dafür Platz. Das X schließt nichts.
+   Beispiel:
+     {{hb-alert,--hb-color:#963333
+     {{hb-alert-title Warnung}}
+     Achtung, diese Regel ist optional.
+     }}
+     <div class="hb-alert" data-icon="!" style="--hb-color:#963333;">Warnung</div>
+   ------------------------------------------------------------------------ */
+.page .hb-alert { display:block; position:relative; margin:4px 1px; padding:5px var(--hb-right-pad,8px) 5px var(--hb-left-pad,30px); border:1px solid var(--hb-border,color-mix(in srgb,var(--hb-color,#6b7785) 40%,white)); border-left:5px solid var(--hb-color,#6b7785); border-radius:3px; background:var(--hb-bg,color-mix(in srgb,var(--hb-color,#6b7785) 13%,white)); color:var(--hb-text,#1a1a1a); font-size:8.5pt; line-height:1.35; }
+.page .hb-alert::before { content:var(--hb-icon,"i"); display:var(--hb-icon-show,inline-block); position:absolute; left:6px; top:5px; width:16px; height:16px; line-height:16px; font:bold 9pt/16px sans-serif; text-align:center; color:var(--hb-icon-text,#fff); background:var(--hb-color,#6b7785); border-radius:50%; }
+.page .hb-alert[data-icon]::before { content:attr(data-icon); }
+.page .hb-alert::after { content:"×"; display:var(--hb-close-show,none); position:absolute; top:3px; right:6px; font:bold 10pt sans-serif; color:var(--hb-color,#6b7785); }
+.page .hb-alert-title { display:block; font-weight:bold; text-transform:uppercase; font-size:8.5pt; letter-spacing:.04em; margin-bottom:2px; color:inherit; }
+
+/* ------------------------------------------------------------------------
+   03 — Labels — Kurze Inline-Etiketten
+   ------------------------------------------------------------------------
+   Für Seltenheit, Quellen, Arbeitsstatus oder Schlagwörter mitten im Fließtext.
+   inline-block erzeugt eine zusammenhängende Textmarke mit kleinen Rundungen.
+   --hb-color = Standard-Hintergrund (#999999); --hb-bg hat Vorrang;
+   --hb-text = Schrift (weiß). Das Label besitzt keinen eigenen Rahmen.
+   Beispiel: {{hb-label,--hb-color:#0066cc,--hb-text:#fff Rare}}
+   Für eine helle Fläche bewusst dunkle Schrift setzen, z. B. #111111.
+   ------------------------------------------------------------------------ */
+.page .hb-label { display:inline-block; padding:2px 6px; margin:1px 2px; font:bold 8pt/1.3 sans-serif; text-align:left; vertical-align:baseline; break-inside:avoid; border-radius:2px; background:var(--hb-bg,var(--hb-color,#999999)); color:var(--hb-text,#ffffff); }
+
+/* ------------------------------------------------------------------------
+   04 — Chips — Abgerundete Tags
+   ------------------------------------------------------------------------
+   Für Filterbegriffe und kompakte Schlagwörter; die abgerundete Kontur entsteht
+   durch border-radius:999px. Der optionale Punkt wird durch ::before erzeugt.
+   --hb-color = Akzent; --hb-border = Kontur; --hb-bg = Fläche
+   (sonst 18 % Akzent + Weiß); --hb-text = Text (#222).
+   --hb-bg:transparent ergibt einen reinen Outline-Chip,
+   --hb-dot:inline-block aktiviert den kleinen farbigen Punkt.
+   Beispiel: {{hb-chip,--hb-color:#237344,--hb-dot:inline-block Geprüft}}
+   ------------------------------------------------------------------------ */
+.page .hb-chip { display:inline-block; padding:1px 8px; margin:1px 2px; font:bold 7.5pt/1.4 sans-serif; border:1px solid var(--hb-border,var(--hb-color,#8a8a8a)); border-radius:999px; background:var(--hb-bg,color-mix(in srgb,var(--hb-color,#8a8a8a) 18%,white)); color:var(--hb-text,#222); vertical-align:baseline; }
+.page .hb-chip::before { content:""; display:var(--hb-dot,none); width:6px; height:6px; margin-right:4px; background:var(--hb-color,#777); border-radius:50%; vertical-align:middle; }
+
+/* ------------------------------------------------------------------------
+   05 — Pills, Count & Badge — Status, Zahlen und Benachrichtigungen
+   ------------------------------------------------------------------------
+   .hb-pill = kleiner Großschrift-Balken; .hb-count = rundlicher Zahlenzähler;
+   .hb-badge = etwas größeres Etikett mit abgerundeten Ecken.
+   Alle drei lesen --hb-bg mit Vorrang vor --hb-color, --hb-text für die Schrift.
+   .hb-badge-host reserviert rechts Platz für eine überlagerte Zählmarke.
+   Mit data-count="3" erzeugt ::after die sichtbare Zahl; --hb-color/--hb-bg
+   und --hb-text färben diese Marke. Kein echter automatischer Zähler.
+   Beispiele:
+     {{hb-pill,--hb-color:#456b55 Canon}} {{hb-count,--hb-color:#456b55 3}}
+     {{hb-badge,--hb-color:#456b55 New}}
+     <span class="hb-badge-host" data-count="3" style="--hb-color:#a32222;">Notiz</span>
+   ------------------------------------------------------------------------ */
+.page .hb-pill { display:inline-block; padding:1px 5px; margin:1px 2px; font:bold 7pt/1.5 sans-serif; letter-spacing:.04em; text-transform:uppercase; border-radius:3px; background:var(--hb-bg,var(--hb-color,#444)); color:var(--hb-text,#fff); }
+.page .hb-count { display:inline-block; min-width:14px; padding:1px 4px; margin:0 2px; border-radius:999px; text-align:center; vertical-align:middle; font:bold 7pt/1.3 sans-serif; background:var(--hb-bg,var(--hb-color,#444)); color:var(--hb-text,#fff); }
+.page .hb-badge { display:inline-block; border-radius:5px; padding:2px 6px; margin:1px 2px; background:var(--hb-bg,var(--hb-color,#999)); color:var(--hb-text,#fff); font:bold 8pt/1.3 sans-serif; }
+.page .hb-badge-host { position:relative; display:inline-block; padding:2px 18px 2px 2px; margin:2px 0; }
+.page .hb-badge-host[data-count]::after { content:attr(data-count); display:inline-block; position:absolute; top:0; right:0; min-width:14px; padding:0 3px; text-align:center; border-radius:999px; font:bold 7pt/1.3 sans-serif; background:var(--hb-bg,var(--hb-color,#c22b2b)); color:var(--hb-text,#fff); box-shadow:0 0 0 1px white; }
+
+/* ------------------------------------------------------------------------
+   06 — Ribbons — Eigenständige Bänder
+   ------------------------------------------------------------------------
+   Das Band ist ein normaler Block mit inhaltsabhängiger Breite, maximal 100 %,
+   und liegt über margin-left:auto am rechten Rand seines verfügbaren Bereichs.
+   clip-path erzeugt die typischen Einschnitte; keine absolute Seitenposition.
+   --hb-color / --hb-bg = Bandfarbe, --hb-text = Beschriftung.
+   .hb-ribbon-host ist ein optionaler umgebender Rahmen; --hb-border und
+   --hb-bg werden dort ausgewertet. Band- und Hostfarben getrennt setzen,
+   da Custom Properties an Kinder vererbt werden.
+   Beispiel:
+     {{hb-ribbon,--hb-color:#6a5789
+     Campaign Canon
+     }}
+   ------------------------------------------------------------------------ */
+.page .hb-ribbon { display:block; position:relative; width:fit-content; max-width:100%; margin:4px 0 5px auto; padding:4px 16px 4px 10px; font:bold 8pt/1.3 sans-serif; text-align:center; white-space:normal; clip-path:polygon(0 0,100% 0,calc(100% - 8px) 50%,100% 100%,0 100%,5px 50%); background:var(--hb-bg,var(--hb-color,#999999)); color:var(--hb-text,#ffffff); break-inside:avoid; }
+.page .hb-ribbon-host { display:flow-root; position:relative; margin:4px 1px 6px; padding:6px 7px; border:1px solid var(--hb-border,#b8b8b8); background:var(--hb-bg,#ffffff); break-inside:avoid; }
+
+/* ------------------------------------------------------------------------
+   07 — Highlighter — Textmarker
+   ------------------------------------------------------------------------
+   Hebt einzelne Wörter hervor, ohne einen neuen Absatz anzulegen.
+   --hb-color = Markerfarbe (#ffeb7a); --hb-bg überschreibt sie;
+   --hb-text = Schrift (#111). box-decoration-break:clone zeichnet den
+   Hintergrund bei einem Zeilenumbruch je Zeilenfragment neu.
+   Beispiel: {{hb-mark,--hb-color:#FCE900 Wichtiger Begriff}}
+   Bei sehr dunklem Marker (z. B. schwarz) --hb-text:#fff ergänzen.
+   ------------------------------------------------------------------------ */
+.page .hb-mark { padding:0 2px; background:var(--hb-bg,var(--hb-color,#ffeb7a)); color:var(--hb-text,#111); border-radius:2px; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
+
+/* ------------------------------------------------------------------------
+   08 — Key–Value — Ein kompaktes Wertepaar
+   ------------------------------------------------------------------------
+   Für CR, Gewicht, Kosten oder andere kurze Eigenschaften. Das fett gesetzte
+   Schlüsselwort wird durch die Regel für b/strong kleiner und in Großbuchstaben.
+   --hb-color = Akzent; --hb-bg = Fläche (10 % Akzent), --hb-border = Rahmen,
+   --hb-text = Wert und --hb-key-text = eigener Schlüsseltext.
+   Beispiel: {{hb-kv,--hb-color:#1f5fa8 **CR** 7}}
+   Der normale Wert bleibt hinter dem fett formatierten Schlüssel stehen.
+   ------------------------------------------------------------------------ */
+.page .hb-kv { display:inline-block; margin:1px 2px; padding:0 5px; font-size:8pt; line-height:1.5; background:var(--hb-bg,color-mix(in srgb,var(--hb-color,#999) 10%,white)); color:var(--hb-text,#1a1a1a); border:1px solid var(--hb-border,var(--hb-color,#b4b4b4)); border-radius:2px; }
+.page .hb-kv :is(b,strong) { margin-right:3px; font:bold 7pt sans-serif; text-transform:uppercase; color:var(--hb-key-text,var(--hb-text,#555)); }
+
+/* ------------------------------------------------------------------------
+   09 — KBD & Dice — Tastenkappen und Würfelnoten
+   ------------------------------------------------------------------------
+   Die Monospace-Schrift und dickere Unterkante erzeugen die Tastenkappenoptik.
+   Geeignet für Tastenkombinationen und Würfelnotation, ohne Würfellogik.
+   --hb-color = Rahmenakzent, --hb-border überschreibt Rahmen,
+   --hb-bg = Fläche (15 % Akzent + Weiß), --hb-text = Schrift.
+   Beispiele: {{hb-kbd,--hb-color:#6a5789 2d6 + 3}} {{hb-kbd Ctrl}}
+   ------------------------------------------------------------------------ */
+.page .hb-kbd { display:inline-block; padding:0 4px; margin:0 1px; font:bold 8pt/1.3 "Courier New",monospace; background:var(--hb-bg,color-mix(in srgb,var(--hb-color,#999) 15%,white)); color:var(--hb-text,#1a1a1a); border:1px solid var(--hb-border,var(--hb-color,#9a9a9a)); border-bottom-width:2px; border-radius:3px; }
+
+/* ------------------------------------------------------------------------
+   10 — Status — Farbpunkt mit Beschriftung
+   ------------------------------------------------------------------------
+   Der kleine Punkt wird mit ::before automatisch vor dem Text erzeugt.
+   --hb-color färbt den Punkt (#9a9a9a); --hb-text färbt den Statustext.
+   Kein Hintergrundkasten und kein Datenattribut nötig. Der Text ist wichtig,
+   damit der Status auch ohne Wahrnehmung der Farbe verständlich bleibt.
+   Beispiel: {{hb-status,--hb-color:#1e8f4a Abgeschlossen}}
+   ------------------------------------------------------------------------ */
+.page .hb-status { display:inline-block; margin:0 2px; color:var(--hb-text,#1a1a1a); font:bold 8pt/1.4 sans-serif; }
+.page .hb-status::before { content:""; display:inline-block; width:7px; height:7px; margin-right:3px; vertical-align:middle; background:var(--hb-color,#9a9a9a); border-radius:50%; }
+
+/* ------------------------------------------------------------------------
+   11 — Stamp — Prüfstempel und Siegel
+   ------------------------------------------------------------------------
+   inline-flex zentriert den Text; doppelter visueller Rahmen durch border
+   und nach innen versetztes outline. Großschrift für Siegel-/Stempelwirkung.
+   --hb-color = Rahmen und Standard-Text; --hb-border überschreibt beide Linien;
+   --hb-text überschreibt Schrift; --hb-bg = Fläche (transparent).
+   --hb-size setzt Breite und Mindesthöhe; --hb-radius:50% rundet die Form.
+   Ein runder Stempel setzt ausreichend kurze Beschriftungen voraus.
+   Beispiel: {{hb-stamp,--hb-color:#237344,--hb-size:58px,--hb-radius:50% OK}}
+   ------------------------------------------------------------------------ */
+.page .hb-stamp { display:inline-flex; align-items:center; justify-content:center; width:var(--hb-size,auto); min-height:var(--hb-size,0); margin:3px 2px; padding:4px 7px; font:bold 8pt/1.2 sans-serif; letter-spacing:.05em; text-transform:uppercase; text-align:center; color:var(--hb-text,var(--hb-color,#a32222)); background:var(--hb-bg,transparent); border:2px solid var(--hb-border,var(--hb-color,#a32222)); border-radius:var(--hb-radius,3px); outline:1px solid var(--hb-border,var(--hb-color,#a32222)); outline-offset:-4px; }
+
+/* ------------------------------------------------------------------------
+   12 — Corner Band — Eckmarke mit optionalem Rahmen
+   ------------------------------------------------------------------------
+   .hb-corner-host bildet die umgebende Box: --hb-border für den Rahmen,
+   --hb-bg für die Fläche. .hb-corner ist das rechts ausgerichtete Band im
+   normalen Textfluss; clip-path schrägt die linke Kante an.
+   --hb-color oder --hb-bg bestimmen Bandfarbe; --hb-text Schrift.
+   Beispiel:
+     {{hb-corner-host
+     {{hb-corner,--hb-color:#6a5789
+     New
+     }}
+     Inhalt der Box.
+     }}
+   ------------------------------------------------------------------------ */
+.page .hb-corner-host { position:relative; display:block; margin:4px 1px 6px; padding:5px 7px; border:1px solid var(--hb-border,#b8b8b8); background:var(--hb-bg,#fff); break-inside:avoid; }
+.page .hb-corner { position:relative; display:block; width:fit-content; max-width:100%; margin:0 0 4px auto; padding:3px 10px 3px 12px; font:bold 7pt/1.3 sans-serif; text-transform:uppercase; color:var(--hb-text,#fff); background:var(--hb-bg,var(--hb-color,#333)); clip-path:polygon(9px 0,100% 0,100% 100%,0 100%); }
+
+/* ------------------------------------------------------------------------
+   13 — Meter — Fortschrittsbalken und Prozentwert
+   ------------------------------------------------------------------------
+   .hb-meter ist die leere Spur; ::before zeichnet die Füllung. --hb-value
+   erwartet eine CSS-Länge als Prozentwert (Standard 50 %); clamp begrenzt
+   gültige Werte auf 0 % bis 100 %. --hb-color = Füllung; --hb-bg = Spur;
+   --hb-border = Außenrahmen. .hb-meter-caption ist die getrennte Beschriftung,
+   deren Textfarbe --hb-text oder --hb-color bestimmt. Der Wert wird nicht
+   aus Text berechnet; Beschriftung und Prozentwert manuell synchronisieren.
+   Beispiel:
+     {{hb-meter-caption,--hb-color:#1f5fa8 Fortschritt · 75 %}}
+     <div class="hb-meter" style="--hb-color:#1f5fa8;--hb-value:75%;"></div>
+   ------------------------------------------------------------------------ */
+.page .hb-meter-caption { display:block; margin:2px 1px 0; font:bold 7.5pt sans-serif; text-transform:uppercase; color:var(--hb-text,var(--hb-color,#444)); }
+.page .hb-meter { display:block; height:10px; margin:3px 1px 7px; overflow:hidden; background:var(--hb-bg,#e4e4e4); border:1px solid var(--hb-border,#9a9a9a); border-radius:2px; position:relative; }
+.page .hb-meter::before { content:""; display:block; height:100%; width:clamp(0%,var(--hb-value,50%),100%); background:var(--hb-color,#3b7dd8); }
+
+/* ------------------------------------------------------------------------
+   14 — Tick & Cross — Häkchen und Kreuz
+   ------------------------------------------------------------------------
+   Beide Klassen verwenden dieselbe kreisförmige Miniaturgröße und zentrierten
+   Text; ::before liefert das eigentliche Zeichen. Standardfarben Grün/Rot.
+   --hb-color = Kreisfarbe, --hb-bg überschreibt sie, --hb-text = Zeichenfarbe.
+   Die leeren HTML-Spans benötigen keinen Inhalt. Beide sind statische Symbole.
+   Beispiel: <span class="hb-tick"></span> Erfüllt
+             <span class="hb-cross"></span> Offen
+   ------------------------------------------------------------------------ */
+.page :is(.hb-tick,.hb-cross) { display:inline-block; width:13px; height:13px; margin-right:3px; font:bold 8pt/13px sans-serif; text-align:center; vertical-align:middle; color:var(--hb-text,#fff); border-radius:50%; }
+.page .hb-tick { background:var(--hb-bg,var(--hb-color,#1e8f4a)); }
+.page .hb-tick::before { content:"✓"; }
+.page .hb-cross { background:var(--hb-bg,var(--hb-color,#bf2a2a)); }
+.page .hb-cross::before { content:"✕"; }
+
+/* ------------------------------------------------------------------------
+   15 — Aside — Kompakte Randnotiz
+   ------------------------------------------------------------------------
+   Anders als eine absolute Marginalie bleibt das Element in der normalen Spalte.
+   Die obere Akzentlinie und die dünne untere Linie begrenzen den Hinweis.
+   --hb-color = Akzent, --hb-bg = Fläche (13 % Akzent), --hb-border =
+   untere Linie, --hb-text = Inhalt; --hb-title-text = Farbe von .hb-aside-title.
+   Beispiel:
+     {{hb-aside,--hb-color:#8b812d
+     {{hb-aside-title Lore}}
+     Dieses Wissen ist optional.
+     }}
+   ------------------------------------------------------------------------ */
+.page .hb-aside { display:block; margin:3px 1px 6px; padding:4px 6px; font-size:8pt; line-height:1.3; background:var(--hb-bg,color-mix(in srgb,var(--hb-color,#8b812d) 13%,white)); color:var(--hb-text,#222); border-top:2px solid var(--hb-color,#8b812d); border-bottom:1px solid var(--hb-border,color-mix(in srgb,var(--hb-color,#8b812d) 40%,white)); }
+.page .hb-aside-title { display:block; font:bold 7pt sans-serif; text-transform:uppercase; color:var(--hb-title-text,var(--hb-color,#5b5520)); margin-bottom:2px; }
+
+/* ------------------------------------------------------------------------
+   16 — Redaction & Spoiler — Visuelles Verdecken
+   ------------------------------------------------------------------------
+   .hb-redacted legt Schrift und Hintergrund auf dieselbe Farbe; .hb-spoiler
+   verwendet transparente Schrift und einen unscharfen Textschatten.
+   :hover hebt die Verdeckung auf und nutzt --hb-reveal für den Hintergrund,
+   --hb-text für die enthüllte Schrift. --hb-bg bzw. --hb-color färben die
+   ursprüngliche Abdeckung. @media print verhindert das Enthüllen durch Hover.
+   Die Originalpassage bleibt im Markdown/HTML enthalten und ist zugänglich.
+   Niemals als sichere Schwärzung vertraulicher Inhalte verwenden.
+   Beispiel: {{hb-redacted,--hb-color:#111111 Verdeckte Information}}
+   ------------------------------------------------------------------------ */
+.page .hb-redacted { background:var(--hb-bg,var(--hb-color,#111)); color:var(--hb-bg,var(--hb-color,#111)); padding:0 2px; border-radius:1px; cursor:help; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
+.page .hb-redacted:hover { color:var(--hb-text,#111); background:var(--hb-reveal,#ffe873); }
+.page .hb-spoiler { background:var(--hb-bg,var(--hb-color,#d8d8e2)); color:transparent; text-shadow:0 0 5px rgba(0,0,0,.55); padding:0 2px; cursor:help; }
+.page .hb-spoiler:hover { background:var(--hb-reveal,#f5f5f5); color:var(--hb-text,#141414); text-shadow:none; }
+@media print { .page .hb-redacted:hover { background:var(--hb-bg,var(--hb-color,#111)); color:var(--hb-bg,var(--hb-color,#111)); } .page .hb-spoiler:hover { background:var(--hb-bg,var(--hb-color,#d8d8e2)); color:transparent; text-shadow:0 0 5px rgba(0,0,0,.55); } }
+
+/* ------------------------------------------------------------------------
+   17 — Glossary — Begriff mit Definition
+   ------------------------------------------------------------------------
+   .hb-term markiert einen Begriff durch eine gepunktete Linie. data-def enthält
+   die tatsächliche Definition im HTML; ::after zeigt sie bei Hover,
+   im Katalog und im Druck als zusätzlichen in den Fluss eingebundenen Block.
+   --hb-color = Unterstreichung bzw. Popup-Fallback; --hb-text = Begriff;
+   --hb-bg = Definitionsfläche; --hb-tooltip-text = Definitionstext.
+   Definition möglichst kurz, da sie im Druck zusätzlichen Platz benötigt.
+   Beispiel:
+     <span class="hb-term" data-def="Ein magisches Schutzfeld." style="--hb-color:#673a98;">Ward</span>
+   ------------------------------------------------------------------------ */
+.page .hb-term { position:relative; font-weight:bold; border-bottom:1px dotted var(--hb-color,#6a3fc9); color:var(--hb-text,inherit); cursor:help; display:inline-block; }
+.page .hb-term[data-def]::after { content:attr(data-def); display:none; margin-top:3px; padding:3px 6px; background:var(--hb-bg,var(--hb-color,#333)); color:var(--hb-tooltip-text,#fff); font:normal 7.5pt/1.3 sans-serif; border-radius:3px; white-space:normal; max-width:100%; }
+.page .hb-term:hover::after,.page .hb-catalog-col .hb-term[data-def]::after { display:block; }
+@media print { .page .hb-term[data-def]::after { display:block; } }
+
+/* ------------------------------------------------------------------------
+   18 — Steps — Automatisch nummerierte Schrittliste
+   ------------------------------------------------------------------------
+   Erfordert ein echtes ol mit Klasse hb-steps und direkte li-Kinder.
+   counter-reset beginnt die Nummerierung, counter-increment zählt je li,
+   ::before rendert die Zahl im Kreis. Keine manuelle Nummer nötig.
+   --hb-color = Nummernkreis, --hb-text = Zahl. Linker Innenabstand jeder
+   Listenposition reserviert Platz für diese im Element positionierte Marke.
+   Beispiel:
+     <ol class="hb-steps" style="--hb-color:#1f5fa8;"><li>Vorbereiten</li><li>Ausführen</li></ol>
+   ------------------------------------------------------------------------ */
+.page ol.hb-steps { margin:4px 1px; padding:0; list-style:none; counter-reset:hbstep; }
+.page ol.hb-steps > li { position:relative; counter-increment:hbstep; padding-left:20px; margin-bottom:3px; break-inside:avoid; }
+.page ol.hb-steps > li::before { content:counter(hbstep); position:absolute; left:0; top:.15em; width:14px; height:14px; font:bold 7pt/14px sans-serif; text-align:center; border-radius:50%; background:var(--hb-color,#5b2b8a); color:var(--hb-text,#fff); }
+
+/* ------------------------------------------------------------------------
+   19 — Banner & Eyebrow — Abschnittskennzeichnung
+   ------------------------------------------------------------------------
+   .hb-eyebrow ist eine kleine, farbige Großschriftzeile vor einer Überschrift;
+   .hb-banner ist ein flächiger Balken mit kräftiger Schrift und Buchstabenabstand.
+   Banner: --hb-bg bzw. --hb-color = Fläche, --hb-text = Schrift.
+   Eyebrow: --hb-text bzw. --hb-color = Schrift; keine separate Fläche.
+   Beispiel:
+     {{hb-eyebrow,--hb-color:#6a5789 Kapitel IV}}
+     {{hb-banner,--hb-color:#6a5789
+     Magie und Rituale
+     }}
+   ------------------------------------------------------------------------ */
+.page .hb-banner { display:block; margin:4px 1px; padding:3px 8px; font:bold 8pt/1.4 sans-serif; letter-spacing:.1em; text-transform:uppercase; background:var(--hb-bg,var(--hb-color,#4a3a7a)); color:var(--hb-text,#fff); }
+.page .hb-eyebrow { display:block; margin:0 1px; font:bold 7pt/1.3 sans-serif; text-transform:uppercase; letter-spacing:.12em; color:var(--hb-text,var(--hb-color,#6a6a6a)); }
+
+/* ------------------------------------------------------------------------
+   20 — Change Marks — Einfügungen und Streichungen
+   ------------------------------------------------------------------------
+   .hb-ins kennzeichnet neue Textteile durch helle Fläche und untere Linie;
+   .hb-del kennzeichnet gestrichenen Text durch die durchgezogene Streichlinie.
+   .hb-ins-block und .hb-del-block sind größere Blockvarianten mit Akzentleiste;
+   die Blockstreichung wird als boxartige Markierung dargestellt, nicht
+   automatisch durchgestrichen. --hb-color färbt Linie/Akzent,
+   --hb-bg und --hb-text überschreiben die jeweiligen Standardfarben.
+   Beispiele: {{hb-ins Neuer Text}} {{hb-del Alter Text}}
+     {{hb-ins-block,--hb-color:#237344
+     Dieser Absatz wurde ergänzt.
+     }}
+   ------------------------------------------------------------------------ */
+.page .hb-ins { background:var(--hb-bg,color-mix(in srgb,var(--hb-color,#1e8f4a) 18%,white)); color:var(--hb-text,#14532d); border-bottom:1px solid var(--hb-color,#1e8f4a); padding:0 2px; }
+.page .hb-del { background:var(--hb-bg,color-mix(in srgb,var(--hb-color,#a32222) 15%,white)); color:var(--hb-text,#861a1a); text-decoration:line-through; text-decoration-color:var(--hb-color,#a32222); padding:0 2px; }
+.page :is(.hb-ins-block,.hb-del-block) { display:block; margin:3px 1px; padding:3px 6px; }
+.page .hb-ins-block { border-left:4px solid var(--hb-color,#1e8f4a); background:var(--hb-bg,color-mix(in srgb,var(--hb-color,#1e8f4a) 12%,white)); color:var(--hb-text,#14532d); }
+.page .hb-del-block { border-left:4px solid var(--hb-color,#a32222); background:var(--hb-bg,color-mix(in srgb,var(--hb-color,#a32222) 12%,white)); color:var(--hb-text,#6b1414); }
+
+/* ------------------------------------------------------------------------
+   21 — Underline — Individuelle Unterstreichungen
+   ------------------------------------------------------------------------
+   Text bleibt in der Zeile; lediglich die Unterstreichung wird angepasst.
+   --hb-color = Linienfarbe; --hb-thickness = Dicke (2px);
+   --hb-style = text-decoration-style (solid, double, wavy, dotted, dashed);
+   --hb-text = Schriftfarbe oder geerbte Schrift. Der Abstand zur Grundlinie
+   wird durch text-underline-offset:2px festgelegt.
+   Beispiel: {{hb-ul,--hb-color:#673a98,--hb-style:wavy,--hb-thickness:2px Prüfbedarf}}
+   ------------------------------------------------------------------------ */
+.page .hb-ul { text-decoration-line:underline; text-decoration-style:var(--hb-style,solid); text-decoration-color:var(--hb-color,#5b2b8a); text-decoration-thickness:var(--hb-thickness,2px); text-underline-offset:2px; color:var(--hb-text,inherit); }
+
+/* ------------------------------------------------------------------------
+   22 — Inline Frame — Umrahmte Textpassagen
+   ------------------------------------------------------------------------
+   Die Umrandung folgt dem Textfluss; box-decoration-break:clone setzt sie
+   bei Umbrüchen getrennt je Zeilenfragment fort.
+   --hb-color = Rahmenfarbe, --hb-thickness = Rahmenstärke (1px),
+   --hb-style = gültiger border-style (solid, dashed, dotted, double),
+   --hb-radius = Rundung, --hb-bg = Fläche, --hb-text = Schrift.
+   Wavy ist nur für Unterstreichungen geeignet, nicht als border-style.
+   Beispiel: {{hb-frame,--hb-color:#673a98,--hb-style:dashed,--hb-radius:4px Optional}}
+   ------------------------------------------------------------------------ */
+.page .hb-frame { display:inline; padding:0 3px; border:var(--hb-thickness,1px) var(--hb-style,solid) var(--hb-color,#8a8a8a); border-radius:var(--hb-radius,2px); background:var(--hb-bg,transparent); color:var(--hb-text,inherit); box-decoration-break:clone; -webkit-box-decoration-break:clone; }
+
+/* ------------------------------------------------------------------------
+   23 — Pointer — Pfeil-Etikett
+   ------------------------------------------------------------------------
+   Der Inhalt sitzt in einem farbigen Inline-Block, ::after erzeugt die
+   dreieckige Spitze. Standard ist rechts: --hb-direction:1,
+   --hb-arrow-left:100%, --hb-arrow-right:auto. Links muss die Spitze zusätzlich
+   umpositioniert werden: --hb-direction:-1, --hb-arrow-left:auto,
+   --hb-arrow-right:100%. Die seitlichen Abstände reservieren Platz.
+   --hb-bg bzw. --hb-color = gemeinsame Fläche/Spitze; --hb-text = Schrift.
+   Beispiel: {{hb-pointer,--hb-color:#673a98,--hb-direction:-1,--hb-arrow-left:auto,--hb-arrow-right:100% Zurück}}
+   ------------------------------------------------------------------------ */
+.page .hb-pointer { position:relative; display:inline-block; margin:0 8px 0 8px; max-width:calc(100% - 16px); padding:1px 5px; background:var(--hb-bg,var(--hb-color,#5b2b8a)); color:var(--hb-text,#fff); border-radius:3px; font:bold 7pt/1.4 sans-serif; text-transform:uppercase; vertical-align:baseline; }
+.page .hb-pointer::after { content:""; position:absolute; top:50%; left:var(--hb-arrow-left,100%); right:var(--hb-arrow-right,auto); transform:translateY(-50%) scaleX(var(--hb-direction,1)); width:6px; height:10px; background:var(--hb-bg,var(--hb-color,#5b2b8a)); clip-path:polygon(0 0,100% 50%,0 100%); }
+
+/* ------------------------------------------------------------------------
+   24 — Watermark — Lokales Wasserzeichen
+   ------------------------------------------------------------------------
+   Nicht seitenweit: .hb-watermark-host ist der relative Bezugsrahmen.
+   isolation:isolate begrenzt die Ebenen, overflow:hidden beschneidet den
+   Wasserzeichentext auf den Host. Direkte andere Kinder liegen mit z-index:1
+   darüber. .hb-watermark wird mittig absolut positioniert und um -12° gedreht;
+   --hb-opacity = Deckkraft (.22), --hb-color = Zeichenfarbe. data-text
+   liefert den Schriftzug. Der Host benötigt sichtbaren Inhalt bzw. Mindesthöhe.
+   Beispiel:
+     <div class="hb-watermark-host"><span class="hb-watermark" data-text="DRAFT" style="--hb-opacity:.18;"></span><p>Entwurf.</p></div>
+   ------------------------------------------------------------------------ */
+.page .hb-watermark-host { position:relative; isolation:isolate; display:block; overflow:hidden; min-height:56px; padding:7px; }
+.page .hb-watermark-host > :not(.hb-watermark) { position:relative; z-index:1; }
+.page .hb-watermark { position:absolute; top:50%; left:50%; z-index:0; width:90%; max-width:90%; transform:translate(-50%,-50%) rotate(-12deg); opacity:var(--hb-opacity,.22); text-align:center; color:var(--hb-color,#4a5560); font:bold 17pt/1.05 sans-serif; pointer-events:none; text-transform:uppercase; }
+.page .hb-watermark[data-text]::before { content:attr(data-text); }
+
+/* ------------------------------------------------------------------------
+   25 — Speech Bubble — Sprechblase
+   ------------------------------------------------------------------------
+   Die Box hat einen abgerundeten Rahmen; ::before bildet aus einem um 45°
+   gedrehten Quadrat die kleine Spitze unten links. Beide Teile lesen dieselben
+   Farben, damit die Übergänge zusammenpassen. --hb-color = Akzent;
+   --hb-border = Rahmen; --hb-bg = Fläche (18 % Akzent), --hb-text = Inhalt.
+   Der größere untere Außenabstand hält Platz für die Spitze frei.
+   Beispiel:
+     {{hb-bubble,--hb-color:#b8ad74
+     **Wache:** Willkommen in der Grenzmark.
+     }}
+   ------------------------------------------------------------------------ */
+.page .hb-bubble { position:relative; display:block; margin:4px 1px 10px; padding:5px 10px 6px; border:1px solid var(--hb-border,var(--hb-color,#b8ad74)); border-radius:10px; color:var(--hb-text,#1a1a1a); background:var(--hb-bg,color-mix(in srgb,var(--hb-color,#b8ad74) 18%,white)); font-size:8.5pt; line-height:1.35; }
+.page .hb-bubble::before { content:""; position:absolute; left:12px; bottom:-6px; width:10px; height:10px; background:var(--hb-bg,color-mix(in srgb,var(--hb-color,#b8ad74) 18%,white)); border-right:1px solid var(--hb-border,var(--hb-color,#b8ad74)); border-bottom:1px solid var(--hb-border,var(--hb-color,#b8ad74)); transform:rotate(45deg); }
+
+/* ------------------------------------------------------------------------
+   26 — Scrap Note — Notizzettel
+   ------------------------------------------------------------------------
+   Ein kompakter Zettel mit leichtem Schatten; ::before stellt den
+   halbtransparenten Klebestreifen dar. Der Klebestreifen ist nicht interaktiv.
+   --hb-color = Rahmenakzent; --hb-border = expliziter Rahmen;
+   --hb-bg = Fläche (30 % Akzent + Weiß), --hb-text = Inhalt.
+   Für Post-it-Farben am besten --hb-bg direkt setzen, nicht nur den Akzent.
+   Beispiel: {{hb-scrap,--hb-color:#a9a9a9,--hb-bg:#FCF0AD **Canary Yellow**}}
+   ------------------------------------------------------------------------ */
+.page .hb-scrap { position:relative; display:inline-block; margin:8px 5px 10px; max-width:calc(100% - 14px); padding:7px 9px 6px; font-size:8pt; line-height:1.3; color:var(--hb-text,#2a2a1a); background:var(--hb-bg,color-mix(in srgb,var(--hb-color,#d9c96a) 30%,white)); border:1px solid var(--hb-border,var(--hb-color,#d9c96a)); box-shadow:2px 2px 0 rgba(0,0,0,.12); }
+.page .hb-scrap::before { content:""; position:absolute; top:-7px; left:50%; width:40px; height:12px; transform:translateX(-50%); background:rgba(255,255,255,.72); border:1px solid rgba(0,0,0,.10); }
+
+/* ------------------------------------------------------------------------
+   27 — Tab & Tabbox — Registerkarte
+   ------------------------------------------------------------------------
+   .hb-tab ist das obere kleine Register mit abgerundeten oberen Ecken;
+   .hb-tabbox ist die darunterliegende Inhaltsbox mit linker Akzentleiste.
+   Zwei Elemente benutzen und denselben Akzent lokal angeben.
+   Register: --hb-color / --hb-bg = Fläche, --hb-text = Schrift.
+   Box: --hb-color = linke Linie, --hb-border = übriger Rahmen,
+   --hb-bg = Boxfläche, --hb-text = Inhalt. Der +-Selektor betrifft nur direkt
+   benachbarte DOM-Elemente; kein Umschalten zwischen Inhalten.
+   Beispiel:
+     {{hb-tab,--hb-color:#673a98 Regeln}}
+     {{hb-tabbox,--hb-color:#673a98
+     Inhalt der Registerkarte.
+     }}
+   ------------------------------------------------------------------------ */
+.page .hb-tab { display:inline-block; margin:4px 0 0 5px; padding:1px 10px; font:bold 7pt/1.5 sans-serif; text-transform:uppercase; border-radius:4px 4px 0 0; background:var(--hb-bg,var(--hb-color,#5b2b8a)); color:var(--hb-text,#fff); }
+.page .hb-tabbox { display:block; margin:0 1px 6px; padding:5px 8px; border:1px solid var(--hb-border,#b8b8b8); border-left:4px solid var(--hb-color,#5b2b8a); border-radius:0 4px 4px 4px; background:var(--hb-bg,#fff); color:var(--hb-text,#1a1a1a); }
+.page .hb-tab + .hb-tabbox { margin-top:0; }
+
+/* ------------------------------------------------------------------------
+   28 — Table Row & Cell — Farbige Tabellenzellen
+   ------------------------------------------------------------------------
+   .hb-table-demo formatiert eine ausdrücklich markierte Tabelle; normale
+   Tabellen außerhalb von .hb-catalog-col werden dadurch nicht umgestaltet.
+   tr.hb-row färbt die direkten td/th-Kinder und gibt der ersten Zelle einen
+   Akzentstreifen. td.hb-cell bzw. th.hb-cell färbt nur die einzelne Zelle.
+   --hb-color = Akzent; --hb-bg = Fläche (20 % Zeile / 30 % Zelle),
+   --hb-text = Schrift. !important sichert die spezielle Hintergrundfarbe
+   gegen übliche Theme-Zebramuster; Zeilen- und Zellmarkierung können
+   zusammenwirken. Echte tr/td/th-Tags verwenden.
+   Beispiel:
+     <table class="hb-table-demo"><tr class="hb-row" style="--hb-color:#237344;"><td>Geprüft</td><td>12</td></tr><tr><td class="hb-cell" style="--hb-color:#673a98;">Offen</td><td>3</td></tr></table>
+   ------------------------------------------------------------------------ */
+.page .hb-table-demo,.page .hb-catalog-col table { width:100%; max-width:100%; table-layout:fixed; border-collapse:collapse; break-inside:avoid; }
+.page :is(.hb-table-demo,.hb-catalog-col table) :is(td,th) { padding:3px; white-space:normal; overflow-wrap:anywhere; }
+.page tr.hb-row > :is(td,th) { background:var(--hb-bg,color-mix(in srgb,var(--hb-color,#999) 20%,white))!important; color:var(--hb-text,#141414); }
+.page tr.hb-row > :first-child { border-left:4px solid var(--hb-color,#999); }
+.page :is(td,th).hb-cell { background:var(--hb-bg,color-mix(in srgb,var(--hb-color,#999) 30%,white))!important; color:var(--hb-text,#141414); }
+
+/* ------------------------------------------------------------------------
+   29 — Checklist & Checkbox — Statische Prüfliste
+   ------------------------------------------------------------------------
+   ul.hb-checklist ersetzt normale Aufzählungspunkte direkter li-Kinder durch
+   quadratische Kästchen; data-checked="true" zeigt den gefüllten Haken.
+   .hb-checkbox bietet ein freistehendes Kästchen als Inline-Element.
+   --hb-color = Rand (ungeprüft) oder Füllung (geprüft); --hb-bg = leere
+   Boxfläche; --hb-text = Häkchenfarbe. "true" muss exakt gesetzt sein.
+   Kein Eingabefeld; zum Ändern den HTML-Attributwert bearbeiten.
+   Beispiel:
+     <ul class="hb-checklist" style="--hb-color:#237344;"><li data-checked="true">Lore geprüft</li><li>Balance offen</li></ul>
+     <span class="hb-checkbox" data-checked="true"></span> Erledigt
+   ------------------------------------------------------------------------ */
+.page ul.hb-checklist { margin:4px 1px; padding:0; list-style:none; }
+.page ul.hb-checklist > li { position:relative; margin-bottom:2px; padding-left:18px; break-inside:avoid; }
+.page ul.hb-checklist > li::before,.page .hb-checkbox::before { content:""; display:inline-block; width:11px; height:11px; box-sizing:border-box; border:1.5px solid var(--hb-color,#555); border-radius:2px; background:var(--hb-bg,#fff); vertical-align:middle; }
+.page ul.hb-checklist > li::before { position:absolute; left:0; top:.28em; }
+.page ul.hb-checklist > li[data-checked="true"]::before,.page .hb-checkbox[data-checked="true"]::before { content:"✓"; background:var(--hb-color,#1e8f4a); color:var(--hb-text,#fff); font:bold 7pt/8px sans-serif; text-align:center; }
+.page .hb-checkbox { display:inline-block; margin-right:3px; }
+
+/* ------------------------------------------------------------------------
+   30 — Reference — Hochgestellter Referenzmarker
+   ------------------------------------------------------------------------
+   Ein leeres Element mit data-ref erzeugt durch ::before die Markierung [12].
+   Mit data-shape="round" wird daraus ein rundlicher, ausgefüllter Zähler
+   ohne Klammern. --hb-color = Akzent, --hb-text überschreibt die Schrift.
+   Bei runder Darstellung ist --hb-color die Hintergrundfarbe.
+   Keine automatische Verlinkung, Nummerierung oder Fußnotenverwaltung.
+   Beispiel: Text<span class="hb-ref" data-ref="12"></span>
+             <span class="hb-ref" data-ref="3" data-shape="round"></span>
+   ------------------------------------------------------------------------ */
+.page .hb-ref { font:bold 6.5pt/1.2 sans-serif; vertical-align:super; color:var(--hb-text,var(--hb-color,#5b2b8a)); white-space:nowrap; }
+.page .hb-ref::before { content:"[" attr(data-ref) "]"; }
+.page .hb-ref[data-shape="round"] { display:inline-block; min-width:12px; padding:0 3px; border-radius:999px; text-align:center; background:var(--hb-color,#5b2b8a); color:var(--hb-text,#fff); }
+.page .hb-ref[data-shape="round"]::before { content:attr(data-ref); }
+
+/* ------------------------------------------------------------------------
+   31 — Divider, Ornament & Section Number — Kleine Abschnittselemente
+   ------------------------------------------------------------------------
+   hr.hb-divider ersetzt den normalen hr-Rahmen durch eine einzelne
+   Oberlinie: --hb-color, --hb-style (solid/dashed/dotted), --hb-thickness.
+   .hb-divider-ornament erzeugt drei Zeichen durch ::before;
+   --hb-text oder --hb-color bestimmt deren Farbe.
+   .hb-secnum ist die Abschnittsnummer; data-num liefert durch ::before
+   den Text, --hb-color = Fläche, --hb-text = Schrift.
+   Beispiele:
+     <hr class="hb-divider" style="--hb-color:#673a98;--hb-style:dotted;">
+     <div class="hb-divider-ornament" style="--hb-color:#673a98;"></div>
+     <span class="hb-secnum" data-num="3"></span> Abschnitt
+   ------------------------------------------------------------------------ */
+.page hr.hb-divider { display:block; height:0; margin:8px 1px; padding:0; background:none; border:0; border-top:var(--hb-thickness,2px) var(--hb-style,solid) var(--hb-color,#8a8a8a); break-inside:avoid; }
+.page .hb-divider-ornament { display:block; margin:8px 1px; text-align:center; letter-spacing:.9em; font-size:9pt; color:var(--hb-text,var(--hb-color,#5b2b8a)); }
+.page .hb-divider-ornament::before { content:"✦  ✦  ✦"; }
+.page .hb-secnum { display:inline-block; min-width:20px; padding:2px 4px; margin-right:6px; text-align:center; border-radius:999px; vertical-align:middle; font:bold 9pt/1.3 sans-serif; background:var(--hb-color,#5b2b8a); color:var(--hb-text,#fff); }
+.page .hb-secnum[data-num]::before { content:attr(data-num); }
+
+/* ------------------------------------------------------------------------
+   32 — Rating — Bewertungspunkte
+   ------------------------------------------------------------------------
+   .hb-rating ist ein flexibler Zeilencontainer. Jedes direkte span-Kind
+   ist ein kleiner Kreis; data-on="true" füllt genau diesen Punkt.
+   --hb-color legt Rand und Füllung fest. Anzahl und Füllstand ergeben sich
+   aus den tatsächlich vorhandenen span-Kindern, nicht aus einer Zahlvariable.
+   Bewertung am besten zusätzlich in Textform angeben.
+   Beispiel:
+     <span class="hb-rating" style="--hb-color:#673a98;"><span data-on="true"></span><span data-on="true"></span><span></span></span> 2/3
+   ------------------------------------------------------------------------ */
+.page .hb-rating { display:inline-flex; align-items:center; flex-wrap:wrap; gap:3px; margin:0 2px; vertical-align:middle; }
+.page .hb-rating > span { display:inline-block; width:8px; height:8px; border-radius:50%; border:1px solid var(--hb-color,#5b2b8a); background:transparent; }
+.page .hb-rating > span[data-on="true"] { background:var(--hb-color,#5b2b8a); }
+
+/* ------------------------------------------------------------------------
+   33 — Legend — Farblegende
+   ------------------------------------------------------------------------
+   .hb-legend bildet den beschrifteten Rahmen für mehrere Legenden-Einträge.
+   --hb-bg = Fläche, --hb-border = Rahmen, --hb-text = Inhalt.
+   Jeder .hb-legend-item erzeugt ein eigenes farbiges Quadrat mittels ::before;
+   --hb-color je Eintrag setzen, --hb-text optional für die Beschriftung.
+   Beispiel:
+     {{hb-legend
+     {{hb-legend-item,--hb-color:#237344 Geprüft}}
+     {{hb-legend-item,--hb-color:#a32222 Offen}}
+     }}
+   ------------------------------------------------------------------------ */
+.page .hb-legend { display:block; margin:4px 1px; padding:4px 8px; font:7.5pt/1.7 sans-serif; color:var(--hb-text,#222); background:var(--hb-bg,#fafafa); border:1px solid var(--hb-border,#b4b4b4); border-radius:3px; }
+.page .hb-legend-item { display:inline-block; margin:0 5px 0 0; color:var(--hb-text,inherit); }
+.page .hb-legend-item::before { content:""; display:inline-block; width:8px; height:8px; margin-right:4px; vertical-align:middle; border-radius:2px; background:var(--hb-color,#5b2b8a); }
+
+/* ------------------------------------------------------------------------
+   34 — Fold — Native Faltbox
+   ------------------------------------------------------------------------
+   Nur ein echtes details.hb-fold mit direktem summary nutzt das native
+   Öffnen/Schließen. Die Standard-Markierung wird ausgeblendet und durch
+   ein Dreieck ersetzt (▸ geschlossen, ▾ offen). --hb-color = Titelfläche,
+   --hb-text = Titeltext, --hb-bg = Inhaltsfläche, --hb-body-text = Inhalt,
+   --hb-border = Rahmen. Für PDF/Druck das boolesche Attribut open setzen,
+   damit der Inhalt nicht geschlossen bleibt.
+   Beispiel:
+     <details class="hb-fold" open style="--hb-color:#673a98;"><summary>Optionales Detail</summary><p>Regeltext.</p></details>
+   ------------------------------------------------------------------------ */
+.page details.hb-fold { display:block; margin:4px 1px; background:var(--hb-bg,#fafafa); color:var(--hb-body-text,#1a1a1a); border:1px solid var(--hb-border,#b4b4b4); border-radius:3px; }
+.page details.hb-fold > summary { position:relative; display:block; padding:3px 8px 3px 20px; list-style:none; cursor:pointer; font:bold 8pt/1.35 sans-serif; background:var(--hb-color,#5b2b8a); color:var(--hb-text,#fff); }
+.page details.hb-fold > summary::-webkit-details-marker { display:none; }
+.page details.hb-fold > summary::before { content:"▸"; position:absolute; left:7px; top:3px; }
+.page details.hb-fold[open] > summary::before { content:"▾"; }
+.page details.hb-fold > p { margin:4px 8px; font-size:8.5pt; }
+
+/* ------------------------------------------------------------------------
+   35 — Annotation Stripe — Kommentarleiste
+   ------------------------------------------------------------------------
+   Eine dezente Blocknotiz mit schmaler linker Linie. Im Gegensatz zum
+   Callout ist eine eigene optionale Überschrift vorgesehen.
+   --hb-color = Leiste, --hb-bg = Fläche (12 % Akzent), --hb-text = Inhalt.
+   .hb-annot-title nutzt --hb-title-text oder --hb-color.
+   Beispiel:
+     {{hb-annot,--hb-color:#1f5fa8
+     {{hb-annot-title Design Note}}
+     Reichweite noch einmal prüfen.
+     }}
+   ------------------------------------------------------------------------ */
+.page .hb-annot { display:block; margin:4px 1px 6px; padding:5px 7px; font-size:8.5pt; line-height:1.35; border-left:3px solid var(--hb-color,#1f5fa8); background:var(--hb-bg,color-mix(in srgb,var(--hb-color,#1f5fa8) 12%,white)); color:var(--hb-text,#141414); }
+.page .hb-annot-title { display:block; font-weight:bold; color:var(--hb-title-text,var(--hb-color,#1f5fa8)); margin-bottom:2px; }
+
+/* ------------------------------------------------------------------------
+   36 — Inline Anchor — Textbezogener Fundstellenmarker
+   ------------------------------------------------------------------------
+   Ein kleiner hochgestellter Marker mit automatisch erzeugten eckigen
+   Klammern durch ::before und ::after. --hb-text oder --hb-color färbt ihn.
+   Der Inhalt zwischen den Klammern stammt aus dem eigentlichen Elementtext,
+   nicht aus einem Attribut. Der Marker ist kein echter HTML-Sprunganker.
+   Beispiel: Fundstelle{{hb-anchor,--hb-color:#1f5fa8 A1}}
+   ------------------------------------------------------------------------ */
+.page .hb-anchor { display:inline; margin-left:2px; font:bold 7pt sans-serif; color:var(--hb-text,var(--hb-color,#1f5fa8)); vertical-align:super; }
+.page .hb-anchor::before { content:"["; } .page .hb-anchor::after { content:"]"; }
+
+/* ------------------------------------------------------------------------
+   37 — Margin Flag — Fahnenförmige Inline-Markierung
+   ------------------------------------------------------------------------
+   Ein kompaktes Label mit ausgeschnittener rechter Kante durch clip-path.
+   Es bleibt trotz der Bezeichnung Margin Flag innerhalb des Textflusses
+   und wird nicht in den Seitenrand verschoben. --hb-color oder --hb-bg
+   bestimmt die Fläche; --hb-text bestimmt die Schrift.
+   Beispiel: {{hb-flag,--hb-color:#673a98 NEW}}
+   ------------------------------------------------------------------------ */
+.page .hb-flag { display:inline-block; padding:2px 13px 2px 5px; font:bold 7.5pt sans-serif; color:var(--hb-text,#fff); background:var(--hb-bg,var(--hb-color,#673a98)); clip-path:polygon(0 0,100% 0,92% 50%,100% 100%,0 100%); }
+
+/* ------------------------------------------------------------------------
+   38 — Section Plate — Titelleiste mit Inhaltsbereich
+   ------------------------------------------------------------------------
+   .hb-plate bildet den Rahmen und die helle Standardfläche. Die direkten
+   Hilfselemente .hb-plate-title und .hb-plate-body trennen Überschrift und
+   Inhalt. --hb-color = Rahmen und Titelfläche; --hb-bg = Boxfläche;
+   --hb-text = Titeltext, --hb-body-text = Inhalt. Der Rahmen liest hier
+   bewusst --hb-color (nicht --hb-border). Der Körper bringt Innenabstand.
+   Beispiel:
+     <div class="hb-plate" style="--hb-color:#1f5fa8;"><span class="hb-plate-title">Optional Rule</span><span class="hb-plate-body">Regeltext.</span></div>
+   ------------------------------------------------------------------------ */
+.page .hb-plate { display:block; margin:4px 1px; padding:0; border:1px solid var(--hb-color,#1f5fa8); background:var(--hb-bg,color-mix(in srgb,var(--hb-color,#1f5fa8) 12%,white)); color:var(--hb-body-text,#141414); }
+.page .hb-plate-title { display:block; padding:3px 6px; font-weight:bold; background:var(--hb-color,#1f5fa8); color:var(--hb-text,#fff); }
+.page .hb-plate-body { display:block; padding:5px 7px; }
+
+/* ------------------------------------------------------------------------
+   39–40 — Source Tag — Quellenetikett
+   ------------------------------------------------------------------------
+   .hb-source-tag trägt eine kompakte Quellenangabe oder Herkunftsbezeichnung.
+   Es nutzt denselben typografischen Grundstil wie das folgende Version Tag.
+   --hb-color = Akzent, --hb-border = Rand, --hb-bg = Fläche (15 % Akzent),
+   --hb-text = Text. Standardfarbe grünlich. Die Quelle muss als echter
+   Textinhalt eingegeben werden; keine automatische bibliografische Erfassung.
+   Beispiel: {{hb-source-tag,--hb-color:#456b55 SOURCE: Homebrew}}
+
+   40 — Version Tag — Revisionsmarkierung
+   .hb-version verwendet den gemeinsamen Grundstil, jedoch violette
+   Standardfarben. --hb-color, --hb-border, --hb-bg und --hb-text wirken
+   wie beim Source Tag. Geeignet für Versionsnummer und Entwurfsstatus.
+   Beispiel: {{hb-version,--hb-color:#6a5789 v2.1 / Reviewed}}
+   ------------------------------------------------------------------------ */
+.page :is(.hb-source-tag,.hb-version) { display:inline-block; padding:1px 5px; margin:1px 2px; font:bold 7pt/1.3 sans-serif; }
+.page .hb-source-tag { border:1px solid var(--hb-border,var(--hb-color,#456b55)); background:var(--hb-bg,color-mix(in srgb,var(--hb-color,#456b55) 15%,white)); color:var(--hb-text,var(--hb-color,#285039)); }
+.page .hb-version { border:1px solid var(--hb-border,var(--hb-color,#6a5789)); background:var(--hb-bg,color-mix(in srgb,var(--hb-color,#6a5789) 15%,white)); color:var(--hb-text,var(--hb-color,#4c3373)); }
+
+/* ------------------------------------------------------------------------
+   41 — Approval Seal — Freigabe und Ablehnung
+   ------------------------------------------------------------------------
+   Das doppelte Rahmenmuster kennzeichnet einen Prüfstatus, ohne eine
+   Hintergrundfläche zu erzwingen. --hb-color steuert die Standard-Rahmen-
+   und Schriftfarbe; --hb-border und --hb-text überschreiben einzeln.
+   Status und Farbe manuell setzen; keine automatische Freigabe.
+   Beispiele: {{hb-approval,--hb-color:#237344 APPROVED}}
+              {{hb-approval,--hb-color:#a32222 REJECTED}}
+   ------------------------------------------------------------------------ */
+.page .hb-approval { display:inline-block; margin:3px 2px; padding:3px 7px; border:3px double var(--hb-border,var(--hb-color,#237344)); color:var(--hb-text,var(--hb-color,#237344)); font:bold 7.5pt/1.2 sans-serif; letter-spacing:.3px; }
+
+/* ------------------------------------------------------------------------
+   42 — Figure Caption — Abbildung und Bildunterschrift
+   ------------------------------------------------------------------------
+   figure.hb-figure bildet den Rahmen für optionales img und figcaption.
+   img wird im normalen Fluss angezeigt, auf die verfügbare Breite begrenzt
+   und proportional skaliert; keine globale Bildregel. figcaption erhält
+   eine Trennlinie und kleinere Schrift. --hb-border oder --hb-color =
+   Rand/Trennlinie, --hb-bg = Boxfläche, --hb-text = Bildunterschrift.
+   .hb-figure-sample ist nur eine lokale Platzhalterfläche, zentriert durch
+   grid, mit eigener --hb-bg/--hb-text-Farbsteuerung.
+   Beispiel:
+     <figure class="hb-figure" style="--hb-color:#b9b3a5;"><div class="hb-figure-sample">Platzhalter für Bild</div><figcaption>Abbildung 1 – Beispiel</figcaption></figure>
+     Den Platzhalter durch ein eigenes <img src="BILD_URL" alt="Beschreibung"> ersetzen.
+   ------------------------------------------------------------------------ */
+.page figure.hb-figure { margin:5px 1px 8px; padding:4px; border:1px solid var(--hb-border,var(--hb-color,#b9b3a5)); background:var(--hb-bg,transparent); }
+.page figure.hb-figure img { position:static; display:block; max-width:100%; height:auto; z-index:auto; }
+.page figure.hb-figure figcaption { margin-top:4px; padding-top:3px; border-top:1px solid var(--hb-border,var(--hb-color,#c8c0af)); color:var(--hb-text,#514d45); font-size:7.5pt; line-height:1.3; }
+.page .hb-figure-sample { display:grid; place-items:center; min-height:38px; background:var(--hb-bg,#e9e4d8); color:var(--hb-text,#514d45); font:8pt sans-serif; }
+
+/* ------------------------------------------------------------------------
+   43 — Table Caption — Tabellenüberschrift
+   ------------------------------------------------------------------------
+   Ein eigener Akzentbalken direkt vor einer Tabelle. --hb-color = Leiste,
+   --hb-bg = Fläche (12 % Akzent), --hb-text = Beschriftung.
+   Die Klasse erzeugt keine Tabelle und keine automatische Nummerierung;
+   Überschrift unmittelbar vor der zugehörigen Markdown- oder HTML-Tabelle anlegen.
+   Beispiel:
+     {{hb-table-caption,--hb-color:#1f5fa8
+     Tabelle 1 — Ausrüstung
+     }}
+   ------------------------------------------------------------------------ */
+.page .hb-table-caption { display:block; margin:5px 1px 2px; padding:3px 5px; border-left:3px solid var(--hb-color,#1f5fa8); background:var(--hb-bg,color-mix(in srgb,var(--hb-color,#1f5fa8) 12%,white)); color:var(--hb-text,#141414); font:bold 8pt/1.3 sans-serif; }
+
+/* ------------------------------------------------------------------------
+   44 — Numbered Notes — Automatisch gezählte Notizen
+   ------------------------------------------------------------------------
+   .hb-note-series setzt den CSS-Zähler hb-editor-note zurück; jede
+   .hb-number-note erhöht ihn, ::before rendert "NOTE 1 ·" usw.
+   --hb-color = gepunktete Trennlinie und Nummernfarbe,
+   --hb-text = Notiztext. Eine neue Series startet ihre eigene Nummerierung.
+   Die Ziffern entstehen im Browser, nicht als Text im Markdown.
+   Beispiel:
+     {{hb-note-series
+     {{hb-number-note
+     Erste Notiz.
+     }}
+     {{hb-number-note
+     Zweite Notiz.
+     }}
+     }}
+   ------------------------------------------------------------------------ */
+.page .hb-note-series { counter-reset:hb-editor-note; }
+.page .hb-number-note { counter-increment:hb-editor-note; padding:3px 5px; border-bottom:1px dotted var(--hb-color,#b2a68e); font-size:8pt; color:var(--hb-text,inherit); }
+.page .hb-number-note::before { content:"NOTE " counter(hb-editor-note) " · "; font-weight:bold; color:var(--hb-color,#704c2b); }
+
+/* ------------------------------------------------------------------------
+   45 — Definition Card — Begriffskarte
+   ------------------------------------------------------------------------
+   Eine gerahmte Box mit Begriff .hb-definition-term und anschließendem
+   Definitionstext. --hb-color = Rahmen/Unterlinie, --hb-bg = Fläche
+   (12 % Akzent), --hb-text = Inhalt, --hb-title-text = Begriff.
+   Die Definition ist dauerhaft sichtbar; anders als beim Glossar kein Hover.
+   Beispiel:
+     <div class="hb-definition" style="--hb-color:#673a98;"><span class="hb-definition-term">Ward</span>Ein magisches Schutzfeld.</div>
+   ------------------------------------------------------------------------ */
+.page .hb-definition { display:block; margin:4px 1px; padding:5px 7px; border:1px solid var(--hb-color,#9a8d70); background:var(--hb-bg,color-mix(in srgb,var(--hb-color,#9a8d70) 12%,white)); color:var(--hb-text,#141414); font-size:8.5pt; }
+.page .hb-definition-term { display:block; font-weight:bold; color:var(--hb-title-text,var(--hb-color,#5c4527)); border-bottom:1px solid var(--hb-color,#d5c8ad); margin-bottom:3px; }
+
+/* ------------------------------------------------------------------------
+   46 — Side Heading — Akzent-Zwischenüberschrift
+   ------------------------------------------------------------------------
+   Kleine Blocküberschrift mit linker Akzentleiste. --hb-color bestimmt
+   die Leiste und die Standard-Schriftfarbe; --hb-text kann die Schrift
+   überschreiben. Keine Veränderung globaler h1-h6-Regeln oder Seitenränder.
+   Beispiel:
+     {{hb-sidehead,--hb-color:#673a98
+     Wichtige Einschränkungen
+     }}
+   ------------------------------------------------------------------------ */
+.page .hb-sidehead { display:block; margin:5px 0; padding:2px 5px; border-left:4px solid var(--hb-color,#673a98); color:var(--hb-text,var(--hb-color,#4d2878)); font:bold 8.5pt/1.2 sans-serif; }
+
+/* ------------------------------------------------------------------------
+   47 — Provenance Strip — Quellen- und Herkunftsleiste
+   ------------------------------------------------------------------------
+   Der Flex-Container ordnet seine span-Kinder mit definierten Zwischenräumen
+   an und bricht sie bei Platzmangel um. Fett gesetzte Schlüssel erhalten
+   --hb-title-text oder --hb-color. --hb-color = Rahmen, --hb-bg = Fläche
+   (20 % Akzent), --hb-text = Inhalt. Werte bleiben frei editierbar.
+   Beispiel:
+     <div class="hb-provenance" style="--hb-color:#b9c3c9;"><span><strong>Origin:</strong> Homebrew</span><span><strong>Edition:</strong> 5.5e</span></div>
+   ------------------------------------------------------------------------ */
+.page .hb-provenance { display:flex; flex-wrap:wrap; gap:3px 7px; margin:4px 1px; padding:5px 7px; border:1px solid var(--hb-color,#b9c3c9); background:var(--hb-bg,color-mix(in srgb,var(--hb-color,#b9c3c9) 20%,white)); color:var(--hb-text,#141414); font:7pt/1.35 sans-serif; }
+.page .hb-provenance > span { min-width:0; max-width:100%; }
+.page .hb-provenance strong { color:var(--hb-title-text,var(--hb-color,#425767)); }
+
+/* ------------------------------------------------------------------------
+   48 — Text Bracket — Seitlich gerahmte Passage
+   ------------------------------------------------------------------------
+   Links und rechts je eine 2px-Akzentlinie, dazu eine leicht getönte Fläche.
+   --hb-color = Linien, --hb-bg = Fläche (12 % Akzent), --hb-text = Schrift.
+   box-decoration-break:clone hält die optische Gruppierung bei Zeilenumbrüchen.
+   Die Linien sind keine automatisch erzeugten typografischen Klammern.
+   Beispiel: {{hb-bracket,--hb-color:#673a98 Zusammengehöriger Text}}
+   ------------------------------------------------------------------------ */
+.page .hb-bracket { padding:0 4px; border-left:2px solid var(--hb-color,#7c529c); border-right:2px solid var(--hb-color,#7c529c); background:var(--hb-bg,color-mix(in srgb,var(--hb-color,#7c529c) 12%,white)); color:var(--hb-text,inherit); box-decoration-break:clone; -webkit-box-decoration-break:clone; }
+
+/* ------------------------------------------------------------------------
+   49 — Annotation Pin — Hochgestellte Anmerkungsmarke
+   ------------------------------------------------------------------------
+   Ein kleiner, kreisförmig gerundeter Inline-Block mit direktem Textinhalt.
+   --hb-color = Fläche, --hb-text = Schrift. vertical-align:super hebt ihn
+   über die Grundlinie. Eine kurze Nummer oder ein Buchstabe ist sinnvoll;
+   eine lange Beschriftung erzeugt eher eine ovale Form.
+   Beispiel: Regeldetail{{hb-pin,--hb-color:#a22d36 1}}
+   ------------------------------------------------------------------------ */
+.page .hb-pin { display:inline-block; min-width:1.4em; text-align:center; border-radius:50%; background:var(--hb-color,#a22d36); color:var(--hb-text,#fff); font:bold 7pt/1.4 sans-serif; padding:1px 3px; margin:0 2px; vertical-align:super; }
+
+/* ------------------------------------------------------------------------
+   50 — Editorial Comment — Redaktionelle Anmerkung
+   ------------------------------------------------------------------------
+   Gestrichelter Rahmen und getönte Fläche unterscheiden diesen Kommentar
+   von regulärem Regeltext. ::before stellt automatisch "EDITORIAL · " voran.
+   --hb-color = Rahmen/Akzent, --hb-bg = Fläche (13 % Akzent),
+   --hb-text = Inhalt, --hb-title-text = Präfixfarbe.
+   Für eine andere feste Präfix-Beschriftung die content-Deklaration anpassen.
+   Beispiel:
+     {{hb-comment,--hb-color:#b57909
+     Bitte Balance und Terminologie prüfen.
+     }}
+   ------------------------------------------------------------------------ */
+.page .hb-comment { display:block; margin:4px 1px; padding:5px 7px; border:1px dashed var(--hb-color,#b57909); background:var(--hb-bg,color-mix(in srgb,var(--hb-color,#b57909) 13%,white)); color:var(--hb-text,#141414); font-size:8.5pt; }
+.page .hb-comment::before { content:"EDITORIAL · "; color:var(--hb-title-text,var(--hb-color,#b57909)); font:bold 7pt sans-serif; }
+
+/* ------------------------------------------------------------------------
+   51 — Rule Crossref — Visueller Regelverweis
+   ------------------------------------------------------------------------
+   Kleine gepunktet unterstrichene Textpassage mit automatisch erzeugtem
+   §-Präfix. --hb-text oder --hb-color bestimmt die Schriftfarbe.
+   Dieses Element verweist rein visuell; es prüft keine Zielabschnitte.
+   Für einen anklickbaren Link muss ein tatsächliches Linkziel angegeben werden.
+   Beispiel: Siehe {{hb-xref,--hb-color:#1f5fa8 Kapitel 4.2}}.
+   ------------------------------------------------------------------------ */
+.page .hb-xref { display:inline; font-size:8pt; color:var(--hb-text,var(--hb-color,#1f5fa8)); text-decoration:underline dotted; text-underline-offset:2px; }
+.page .hb-xref::before { content:"§ "; font-weight:bold; }
+
+/* ------------------------------------------------------------------------
+   52 — Review Grid — Statische Prüfübersicht
+   ------------------------------------------------------------------------
+   .hb-review bildet die gerahmte Box, .hb-review-title den abgesetzten
+   Titel, .hb-review-item je eine Prüfposition. ::before zeigt standardmäßig
+   ein leeres Quadrat; data-checked="true" wechselt auf ein Häkchen.
+   --hb-color = Boxrahmen, Standard-Titellinie und Markierungsfarbe;
+   --hb-bg = Fläche (14 % Akzent), --hb-text = Inhalt. Für unterschiedliche
+   Prüfstatus --hb-color an einzelnen Items setzen. Kein Anklicken nötig.
+   Beispiel:
+     <div class="hb-review" style="--hb-color:#8e9ba4;"><span class="hb-review-title">Quality Check</span><span class="hb-review-item" data-checked="true" style="--hb-color:#237344;">Lore</span><span class="hb-review-item">Balance</span></div>
+   ------------------------------------------------------------------------ */
+.page .hb-review { display:block; margin:4px 1px; padding:5px 7px; border:1px solid var(--hb-color,#8e9ba4); background:var(--hb-bg,color-mix(in srgb,var(--hb-color,#8e9ba4) 14%,white)); color:var(--hb-text,#141414); font-size:8.5pt; }
+.page .hb-review-title { display:block; font-weight:bold; border-bottom:1px solid var(--hb-color,#b9c3c9); margin-bottom:3px; }
+.page .hb-review-item { display:block; margin:2px 0; }
+.page .hb-review-item::before { content:"□ "; font-weight:bold; color:var(--hb-color,#555); }
+.page .hb-review-item[data-checked="true"]::before { content:"✓ "; color:var(--hb-color,#237344); }
+
+/* ------------------------------------------------------------------------
+   53 — Color Key — Farbfeld mit Beschriftung
+   ------------------------------------------------------------------------
+   Der Flex-Container verbindet ::before (Farbrechteck) und Text. Standardgröße
+   20 × 10px, einheitliche kleine Kontur. --hb-color = Musterfarbe,
+   --hb-border = Kontur, --hb-text = Beschriftung, --hb-swatch-width und
+   --hb-swatch-height = Abmessungen. Die Beschriftung wird frei eingetragen.
+   Beispiel: {{hb-swatch,--hb-color:#673a98,--hb-swatch-width:24px **Campaign Canon**}}
+   ------------------------------------------------------------------------ */
+.page .hb-swatch { display:inline-flex; align-items:center; flex-wrap:wrap; gap:4px; margin:2px 4px 2px 0; font:7pt sans-serif; color:var(--hb-text,inherit); }
+.page .hb-swatch::before { content:""; display:inline-block; width:var(--hb-swatch-width,20px); height:var(--hb-swatch-height,10px); background:var(--hb-color,#777); border:1px solid var(--hb-border,#555); flex:none; }
+
+/* ------------------------------------------------------------------------
+   54 — Content Header — Inhaltskopf mit Metadaten
+   ------------------------------------------------------------------------
+   Eine kleine Box mit 3px-Akzentlinie oben; .hb-content-title ist der
+   deutlich hervorgehobene Titel; .hb-content-meta enthält Zusatzinformationen.
+   --hb-color = Akzent, --hb-bg = Fläche (12 % Akzent), --hb-text = Inhalt;
+   --hb-title-text = Titel und --hb-meta-text = Metadatenfarbe.
+   Nur dieser Content Header wird gestylt, nicht die Seitenüberschrift.
+   Beispiel:
+     <div class="hb-content-header" style="--hb-color:#673a98;"><span class="hb-content-title">Curseweaver</span><span class="hb-content-meta">Wizard · Subclass · Revision 3</span></div>
+   ------------------------------------------------------------------------ */
+.page .hb-content-header { display:block; margin:4px 1px; padding:5px 7px; border-top:3px solid var(--hb-color,#1f5fa8); background:var(--hb-bg,color-mix(in srgb,var(--hb-color,#1f5fa8) 12%,white)); color:var(--hb-text,#141414); }
+.page .hb-content-title { display:block; font:bold 10pt/1.2 sans-serif; color:var(--hb-title-text,var(--hb-color,#1f5fa8)); }
+.page .hb-content-meta { display:block; font:7pt/1.3 sans-serif; margin-top:3px; color:var(--hb-meta-text,#404c56); }
+
+/* ------------------------------------------------------------------------
+   55 — Habitat Subheading — Habitat- und Umgebungsüberschrift
+   ------------------------------------------------------------------------
+   Zweck: Eine kompakte Zwischenzeile für den Lebensraum einer Kreatur,
+   das Terrain einer Region oder eine Umgebungsbeschreibung. Der dezente
+   horizontale Verlauf und die doppelte Linie oben und unten orientieren
+   sich an der mitgelieferten Habitat-Vorlage.
+
+   Klassen:
+   .hb-habitat ist die reguläre Markup-Kit-Basisklasse.
+   .habitat bleibt ein Alias für vorhandene Markdown-Habitat-Überschriften.
+   Beide Selektoren führen dieselben Regeln aus. Eine vorhandene Anwendung
+   von {{habitat ...}} muss nicht umbenannt werden.
+
+   Aufbau und Abstände:
+   display:block stellt das Element auf eine eigene Zeile.
+   width:100% / max-width:100% beziehen sich auf den verfügbaren Container,
+   nicht auf die komplette Dokumentseite. box-sizing:border-box rechnet
+   Rahmen und Innenabstand in diese Breite ein.
+   margin:0.8mm 0 2mm !important übernimmt die Abstände der Vorlage.
+   Die mehrfach gesetzten padding-top-Werte wurden auf die effektiv
+   zuletzt gesetzten 1mm reduziert; die ungültige Angabe padding: entfällt.
+   break-inside:avoid und break-after:avoid versuchen, die Überschrift
+   zusammenzuhalten und einen Umbruch direkt danach zu vermeiden.
+
+   Farb- und Stilparameter:
+   --hb-color         Standard-Rahmenfarbe (#afafaf).
+   --hb-border        Überschreibt --hb-color nur für die beiden Linien.
+   --hb-thickness     Rahmenstärke (3px).
+   --hb-style         Rahmenart (double; alternativ solid, dashed, dotted).
+   --hb-bg            Startfarbe des Verlaufs (#efefef).
+   --hb-gradient-end  Endfarbe des Verlaufs (#ffffff).
+   --hb-gradient-stop Position der Endfarbe (300%).
+                      Bei 300% wird nur der Anfang des Farbverlaufs
+                      innerhalb des sichtbaren Elements dargestellt.
+                      Bei 100% ist die Endfarbe am rechten Rand erreicht.
+   --hb-text          Textfarbe (sonst vom umgebenden Theme geerbt).
+   --hb-font-family   Schriftfamilie (Overpass, sans-serif).
+                      Overpass wird nicht importiert; falls nicht bereits
+                      verfügbar, nutzt der Browser die Sans-Serif-Fallback-
+                      Schrift. Es wird keine globale Schriftart geändert.
+
+   Homebrewery Inline-Syntax (das Element wird als Block dargestellt):
+     {{hb-habitat **Habitat:** Forest, Hills, Mountains}}
+
+   Homebrewery Block-Syntax:
+     {{hb-habitat
+     **Habitat:** Temperate Forests
+     }}
+
+   Individuelle Farben (Farbverlauf und doppelte Linien):
+     {{hb-habitat,--hb-color:#4f7f61,--hb-bg:#e1eee5,--hb-gradient-end:#ffffff,--hb-text:#233c2c **Habitat:** Forest, Swamp}}
+
+   Einfarbige Fläche: bei --hb-bg und --hb-gradient-end denselben
+   Farbwert setzen. --hb-gradient-stop:100% liefert einen vollständig
+   sichtbaren Verlauf.
+
+   Abwärtskompatibel mit der gelieferten Vorlage:
+     {{habitat **Habitat:** Underground}}
+
+   HTML-Alternative, beispielsweise für eine Font-Familie mit Leerzeichen:
+     <div class="hb-habitat" style="--hb-font-family:Georgia,serif;--hb-color:#8b812d;--hb-bg:#f3eedd;">Habitat: Ruins</div>
+
+   Das Modul bleibt unabhängig von Seitenlayout und Statblock-Farbthemen.
+   ------------------------------------------------------------------------ */
+.page :is(.hb-habitat,.habitat) {
+  display:block;
+  width:100%;
+  max-width:100%;
+  box-sizing:border-box;
+  min-width:0;
+  overflow-wrap:anywhere;
+  margin:0.8mm 0 2mm !important;
+  padding-top:1mm;
+  font-family:var(--hb-font-family,"Overpass",sans-serif);
+  color:var(--hb-text,inherit);
+  border-top:var(--hb-thickness,3px) var(--hb-style,double) var(--hb-border,var(--hb-color,#afafaf));
+  border-bottom:var(--hb-thickness,3px) var(--hb-style,double) var(--hb-border,var(--hb-color,#afafaf));
+  background-image:linear-gradient(to right,var(--hb-bg,#efefef),var(--hb-gradient-end,#ffffff) var(--hb-gradient-stop,300%));
+  break-inside:avoid;
+  break-after:avoid;
+  print-color-adjust:exact;
+  -webkit-print-color-adjust:exact;
+}
+
+/* ==========================================================================
+   OPTIONALE KATALOG-HILFSKLASSEN — NUR LOKALE DARSTELLUNG
+   ==========================================================================
+   hb-catalog-marker verbirgt eine rein technische Markierung aus älteren
+   Testkatalogen. Sie steuert keine Seite und aktiviert kein Spaltenraster.
+   hb-catalog-title dient einem Katalogkopf: untere Linie, eigener h1-Stil
+   und dezenter Einleitungstext, ausschließlich innerhalb dieses Containers.
+   hb-catalog-col fasst Kataloginhalte lokal in einem flow-root zusammen,
+   definiert Schrift und Umbrüche und formatiert seine eigenen h2-h5 und p.
+   Es wird damit keine zusätzliche Dokumentenspalte erzeugt.
+   hb-catalog-entry gruppiert ein Beispiel mit Überschrift und Syntax;
+   break-inside:avoid versucht, den Eintrag nicht zu zertrennen.
+   pre/code in hb-catalog-col verwendet Umbruchregeln für lange Syntaxzeilen,
+   ohne normale Codeblöcke des restlichen Brews zu verändern.
+
+   Beispiel: Die Anordnung dieser Hüllen separat im eigenen Dokument wählen.
+     {{hb-catalog-title
+     # Syntaxkatalog
+     }}
+     {{hb-catalog-col
+     {{hb-catalog-entry
+     ### Label
+     {{hb-label,--hb-color:#673a98 Beispiel}}
+     }}
+     }}
+   ========================================================================== */
+.page .hb-catalog-marker { display:none!important; }
+.page .hb-catalog-title { margin:0 0 9px; padding:0 0 5px; border-bottom:2px solid #8b5a35; }
+.page .hb-catalog-title h1 { font-size:18pt; line-height:1.1; margin:0 0 2px; letter-spacing:normal; }
+.page .hb-catalog-title p { font:8pt/1.35 sans-serif; margin:0; }
+.page .hb-catalog-col { display:flow-root; min-width:0; max-width:100%; font:8.5pt/1.3 Georgia,serif; overflow-wrap:anywhere; }
+.page .hb-catalog-col :is(h2,h3,h4,h5) { color:#58180d; font:bold 10pt/1.15 Georgia,serif; margin:7px 0 5px; padding:0; border:0; break-after:avoid; }
+.page .hb-catalog-col h2 { font-size:12pt; margin-top:0; border-bottom:1px solid #956d4a; padding-bottom:3px; }
+.page .hb-catalog-col p { font-size:8.5pt; line-height:1.3; margin:1px 0 3px; text-indent:0; }
+.page .hb-catalog-col .hb-catalog-entry { display:flow-root; break-inside:avoid; margin:0 0 10px; }
+.page .hb-catalog-col .hb-catalog-entry h3 { margin-top:0; }
+.page .hb-catalog-col pre { max-width:100%; padding:4px; font:7pt/1.25 monospace; white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word; }
+.page .hb-catalog-col pre code { white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word; }
+.page .hb-catalog-col .hb-catalog-entry > :last-child { margin-bottom:0; }
+
+
+/* ==========================================================================
+   GEMEINSAME FARBREFERENZ — 116 ursprüngliche Kategorien
+   Keine zusätzlichen Klassen: Die Werte sind Vorlagen für lokale Parameter.
+   Callout: --hb-color = Akzent, --hb-bg = Callout-Fläche,
+            --hb-text = Callout-Schrift (Standard #141414).
+   Label/Ribbon: --hb-color = Akzent, --hb-text = jeweilige Schrift.
+   Leseschlüssel:
+   Akzent = --hb-color; Callout = expliziter --hb-bg-Wert;
+   C-Text / L-Text / R-Text = jeweilige --hb-text-Werte für Callout,
+   Label und Ribbon. Jede Zeile stellt nur eine manuell nutzbare Vorlage dar.
+   Beispiel "Brain Fart":
+     {{hb-callout,--hb-color:#10ffb9,--hb-bg:#c0ffef,--hb-text:#141414
+     **Brain Fart:** Eine spontane Idee.
+     }}
+     {{hb-label,--hb-color:#10ffb9,--hb-text:#000000 Brain Fart}}
+     {{hb-ribbon,--hb-color:#10ffb9,--hb-text:#000000
+     Brain Fart
+     }}
+   Neue Kategorien können als weitere Kommentarzeilen ergänzt werden;
+   für die Darstellung im Dokument dieselben Basisklassen mit lokalen
+   Werten verwenden. Keine CSS-Selektoren oder Theme-Varianten erforderlich.
+   ==========================================================================
+   Kategorie                      | Akzent  | Callout | C-Text  | L-Text  | R-Text
+   Brain Fart                     | #10ffb9 | #c0ffef | #141414 | #000000 | #000000
+   First Draft                    | #fe0008 | #ffaaac | #141414 | #000000 | #000000
+   To Edit                        | #fa5b00 | #ffc8a8 | #141414 | #000000 | #000000
+   Setting                        | #f700da | #ffa7f5 | #141414 | #000000 | #000000
+   Source                         | #60f700 | #c9ffa7 | #141414 | #000000 | #000000
+   Edition                        | #00f798 | #a7ffdd | #141414 | #000000 | #000000
+   Publisher                      | #92a500 | #f5ffa7 | #141414 | #000000 | #000000
+   My Fav                         | #019e49 | #a5ffce | #141414 | #000000 | #000000
+   Find Cool                      | #a9009f | #ffa9fa | #141414 | #ffffff | #ffffff
+   Reworked                       | #008000 | #ccffcc | #141414 | #ffffff | #ffffff
+   Needs Rework                   | #dc143c | #fbd0d9 | #141414 | #ffffff | #ffffff
+   Idea                           | #eabd08 | #fceba9 | #141414 | #000000 | #000000
+   Brainstorm                     | #a700ff | #e2aaff | #141414 | #ffffff | #ffffff
+   Work In Progress               | #00b4fe | #aae6ff | #141414 | #000000 | #000000
+   Second Draft                   | #f78d20 | #fcd9b5 | #141414 | #000000 | #000000
+   To Review                      | #c7dc00 | #f7ffad | #141414 | #000000 | #000000
+   Reviewed                       | #0085c2 | #a3e2ff | #141414 | #000000 | #000000
+   To Expand                      | #d89021 | #f1d3a3 | #141414 | #000000 | #000000
+   To Shorten                     | #d6273a | #f2b7bd | #141414 | #ffffff | #ffffff
+   To Rewrite                     | #d43501 | #ffbfab | #141414 | #ffffff | #ffffff
+   To Finalize                    | #522acb | #dcd3f6 | #141414 | #ffffff | #ffffff
+   Final Draft                    | #0c9648 | #94f6bf | #141414 | #000000 | #000000
+   Completed                      | #03aa00 | #abffaa | #141414 | #000000 | #000000
+   On Hold                        | #82824a | #d3d3b1 | #141414 | #000000 | #000000
+   Discarded                      | #565656 | #dddddd | #141414 | #ffffff | #ffffff
+   Archived                       | #475a65 | #cfd8dd | #141414 | #ffffff | #ffffff
+   Rule                           | #0041ff | #aac0ff | #141414 | #ffffff | #ffffff
+   Core Rule                      | #214a79 | #c7daf0 | #141414 | #ffffff | #ffffff
+   Optional Rule                  | #af2bf1 | #e4b8fa | #141414 | #ffffff | #ffffff
+   Variant Rule                   | #522acb | #b8a7ed | #141414 | #ffffff | #ffffff
+   House Rule                     | #9900f7 | #dea7ff | #141414 | #ffffff | #ffffff
+   Rule Exception                 | #f71c00 | #ffb1a7 | #141414 | #000000 | #000000
+   Rule Clarification             | #00aaaa | #aaffff | #141414 | #000000 | #000000
+   Ruling                         | #2d398e | #a8afe4 | #141414 | #ffffff | #ffffff
+   Rules As Written               | #0085c2 | #d1f0ff | #141414 | #000000 | #000000
+   Rules As Intended              | #1f769d | #d2ebf6 | #141414 | #ffffff | #ffffff
+   Mechanics                      | #0084ab | #aaecff | #141414 | #000000 | #000000
+   Design Note                    | #ac731a | #f6e1c2 | #141414 | #000000 | #000000
+   Gameplay Example               | #059c7e | #a9fceb | #141414 | #000000 | #000000
+   Gm Note                        | #7e059c | #f5d4fe | #141414 | #ffffff | #ffffff
+   Player Note                    | #338218 | #d7f6cd | #141414 | #ffffff | #ffffff
+   Balanced                       | #086430 | #c9fbdf | #141414 | #ffffff | #ffffff
+   Needs Balancing                | #a98f00 | #fff2aa | #141414 | #000000 | #000000
+   Overpowered                    | #a90005 | #ffaaac | #141414 | #ffffff | #ffffff
+   Underpowered                   | #005a7f | #aae6ff | #141414 | #ffffff | #ffffff
+   Buff Required                  | #45a100 | #ccffa6 | #141414 | #000000 | #000000
+   Nerf Required                  | #aa2a01 | #ffbfab | #141414 | #ffffff | #ffffff
+   Playtest                       | #770fc8 | #d3a4f8 | #141414 | #ffffff | #ffffff
+   To Playtest                    | #c39e07 | #fbe27d | #141414 | #000000 | #000000
+   Playtest Passed                | #338218 | #b0ed9b | #141414 | #ffffff | #ffffff
+   Playtest Failed                | #9d1918 | #f0a0a0 | #141414 | #ffffff | #ffffff
+   Experimental                   | #bd08ea | #eba9fc | #141414 | #ffffff | #ffffff
+   Mechanical Issue               | #bd2d0d | #f9af9e | #141414 | #ffffff | #ffffff
+   Exploit Risk                   | #a5003f | #ffa7c9 | #141414 | #ffffff | #ffffff
+   Power Creep                    | #cd0a86 | #fbafdf | #141414 | #ffffff | #ffffff
+   Balance Note                   | #8b812d | #e3dca7 | #141414 | #000000 | #000000
+   Official Canon                 | #9c7e05 | #fceba9 | #141414 | #000000 | #000000
+   Campaign Canon                 | #540080 | #f0d5ff | #141414 | #ffffff | #ffffff
+   Provisional Canon              | #7a0cb2 | #e4b8fa | #141414 | #ffffff | #ffffff
+   Non Canon                      | #5c5c5c | #dcdcdc | #141414 | #ffffff | #ffffff
+   Legacy Canon                   | #846436 | #e0cdb2 | #141414 | #ffffff | #ffffff
+   Retconned                      | #9f1f24 | #f6d2d4 | #141414 | #ffffff | #ffffff
+   Lore                           | #8b812d | #f6f3e2 | #141414 | #000000 | #000000
+   Expanded Lore                  | #aa8146 | #efe6d9 | #141414 | #000000 | #000000
+   Worldbuilding                  | #2b6c14 | #d7f6cd | #141414 | #ffffff | #ffffff
+   Adapted Lore                   | #40219f | #dcd3f6 | #141414 | #ffffff | #ffffff
+   Original Lore                  | #8f2c6a | #f6e2ef | #141414 | #ffffff | #ffffff
+   Lore Conflict                  | #831514 | #f8d0cf | #141414 | #ffffff | #ffffff
+   In World Knowledge             | #1a6283 | #d2ebf6 | #141414 | #ffffff | #ffffff
+   Rumor                          | #5b5b34 | #e9e9d8 | #141414 | #ffffff | #ffffff
+   Secret Lore                    | #512d8d | #bea8e3 | #141414 | #ffffff | #ffffff
+   Official Content               | #204976 | #d0e0f2 | #141414 | #ffffff | #ffffff
+   Third Party Content            | #815614 | #f1d3a3 | #141414 | #ffffff | #ffffff
+   Homebrew Content               | #8b00d5 | #e2aaff | #141414 | #ffffff | #ffffff
+   Inspiration                    | #cf0050 | #ffa8c9 | #141414 | #ffffff | #ffffff
+   Reference                      | #004255 | #aaecff | #141414 | #ffffff | #ffffff
+   Source Verified                | #004f24 | #a5ffce | #141414 | #ffffff | #ffffff
+   Source Unverified              | #a69800 | #fff8a8 | #141414 | #000000 | #000000
+   Source Missing                 | #b22030 | #f2b7bd | #141414 | #ffffff | #ffffff
+   Adapted Content                | #4f0a85 | #d3a4f8 | #141414 | #ffffff | #ffffff
+   Converted Content              | #04755f | #a9fceb | #141414 | #ffffff | #ffffff
+   Needs Conversion               | #cf5800 | #ffcda8 | #141414 | #000000 | #000000
+   Conversion In Progress         | #0078a9 | #7fdaff | #141414 | #ffffff | #ffffff
+   Conversion Complete            | #028000 | #abffaa | #141414 | #ffffff | #ffffff
+   Legacy Content                 | #4c4c2b | #d3d3b1 | #141414 | #ffffff | #ffffff
+   Compatibility Note             | #505fc8 | #e2e4f6 | #141414 | #ffffff | #ffffff
+   To Do                          | #d0be00 | #fff8a8 | #141414 | #000000 | #000000
+   Priority Low                   | #637471 | #d4dad9 | #141414 | #ffffff | #ffffff
+   Priority Medium                | #e07608 | #fcd9b5 | #141414 | #000000 | #000000
+   Priority High                  | #f71c00 | #ffb1a7 | #141414 | #000000 | #000000
+   Priority Critical              | #8f1a27 | #f8dbde | #141414 | #ffffff | #ffffff
+   Important                      | #fed700 | #fff2aa | #141414 | #000000 | #000000
+   Attention                      | #fa5b00 | #ffc8a8 | #141414 | #000000 | #000000
+   Warning                        | #fe4002 | #ffbfab | #141414 | #000000 | #000000
+   Critical Warning               | #a90005 | #ffaaac | #141414 | #ffffff | #ffffff
+   Error                          | #cc282e | #f6d2d4 | #141414 | #ffffff | #ffffff
+   Missing Content                | #ec3910 | #f9af9e | #141414 | #000000 | #000000
+   Placeholder                    | #999999 | #e7e7e7 | #141414 | #000000 | #000000
+   Open Question                  | #8000b7 | #e4b8fa | #141414 | #ffffff | #ffffff
+   Decision Required              | #755f04 | #fbe27d | #141414 | #ffffff | #ffffff
+   Decision Made                  | #00a97f | #aaffe9 | #141414 | #000000 | #000000
+   Absolute Favorite              | #fed700 | #fff2aa | #141414 | #000000 | #000000
+   Highly Recommended             | #0a7d3c | #94f6bf | #141414 | #ffffff | #ffffff
+   Like                           | #47b421 | #b0ed9b | #141414 | #000000 | #000000
+   Dislike                        | #9f1f24 | #eea6a9 | #141414 | #ffffff | #ffffff
+   Interesting                    | #0096d4 | #aae6ff | #141414 | #000000 | #000000
+   Promising                      | #64c100 | #d2ffa2 | #141414 | #000000 | #000000
+   Creative Idea                  | #fd00ef | #ffa9fa | #141414 | #000000 | #000000
+   Potential                      | #8b00d5 | #e2aaff | #141414 | #ffffff | #ffffff
+   Keep For Later                 | #846436 | #e0cdb2 | #141414 | #ffffff | #ffffff
+   Reconsider                     | #d89021 | #f6e1c2 | #141414 | #000000 | #000000
+   Must Have                      | #eabd08 | #fceba9 | #141414 | #000000 | #000000
+   Alternative                    | #00aaaa | #aaffff | #141414 | #000000 | #000000
+   Preferred Version              | #019e49 | #a5ffce | #141414 | #000000 | #000000
+   Visual Inspiration             | #f30fa0 | #fbafdf | #141414 | #000000 | #000000
+   Thematic Fit                   | #7c50c7 | #e9e2f6 | #141414 | #ffffff | #ffffff
+   ========================================================================== */
+
+
+/* ==========================================================================
+   MARKUP-KIT — OPTIONALE LOKALE ERGÄNZUNGEN
+   ==========================================================================
+   Nachfolgende Zusatzregeln dienen dem visuellen Testkatalog und weiteren
+   redaktionellen Elementen. Sie greifen nur bei Verwendung der entsprechenden
+   hb-Klassen und überschreiben kein globales Seitenlayout.
+   ========================================================================== */
+/* Unterüberschriften und Beispielcode innerhalb des Katalogcontainers:
+   Kleine Typografie und Innenabstand für kopierbare Syntaxbeispiele.
+   Die Selektoren betreffen nur Inhalte in hb-catalog-col. */
+.page .hb-catalog-col h6 { font:bold 8.5pt/1.2 sans-serif; margin:7px 0 4px; color:#58180d; }
+.page .hb-catalog-col pre { margin:5px 0; }
+.page .hb-catalog-col pre code { display:block; font-size:7pt; line-height:1.25; padding:4px; box-sizing:border-box; max-width:100%; }
+/* Palette Card: lokale Gruppierung eines Farbschemas im Testkatalog.
+   hb-palette-code ist eine kleine Monospace-Zeile für die HEX-Referenzen.
+   Callout, Label und Ribbon innerhalb der Karte erhalten reduzierte
+   Abstände und Schriftgrößen. Alle Farbparameter bleiben die jeweiligen
+   lokalen Parameter der eigentlichen Module.
+   Beispiel: {{hb-palette-card
+             {{hb-label,--hb-color:#673a98 Beispiel}}
+             {{hb-palette-code #673A98}}
+             }}
+   Die gepunktete Trennlinie gilt nur, wenn die Karte in hb-catalog-col liegt. */
+.page .hb-catalog-col .hb-palette-card { padding:4px 0; border-bottom:1px dotted #a7a29a; break-inside:avoid; }
+.page .hb-palette-card .hb-palette-code { display:block; font:6.5pt/1.3 monospace; overflow-wrap:anywhere; color:#383838; }
+.page .hb-palette-card .hb-callout { font-size:7.5pt; margin:2px 0; padding:3px 4px; }
+.page .hb-palette-card .hb-label { font-size:7pt; margin:1px 0; }
+.page .hb-palette-card .hb-ribbon { font-size:7pt; margin:2px 0 2px auto; padding:2px 12px 2px 6px; }
+/* Brand List: kompakte Varianten der vorhandenen Scrap-/Mark-Elemente.
+   Die Klasse hb-brand-list ist ein rein lokaler Container. Für Post-it-
+   Beispiele werden Zettelabstände und Innenabstände reduziert; Marker
+   bleiben im Textfluss. Farben werden an hb-scrap bzw. hb-mark gesetzt. */
+.page .hb-brand-list .hb-scrap { margin:7px 2px 6px; padding:5px 6px; }
+.page .hb-brand-list .hb-mark { display:inline; }
+/* AUTHORS' COMMENTS — Eigenständige redaktionelle Autorenbox
+   hb-author-comment enthält einen Kommentar, eine Regelnotiz oder eine
+   eindeutig als eigene fiktionale Anmerkung gekennzeichnete Figurenstimme.
+   Die linke Akzentlinie nutzt --hb-color (Standard #6a5789); --hb-bg setzt
+   die Fläche (Standard #f7f3ff), --hb-text die Inhaltsschrift (#222).
+   Direkte p-Kinder erhalten einen kleinen Abstand ohne Einzug.
+   hb-author-name bildet den Namen als eigene kompakte, fett gesetzte Zeile;
+   seine Schriftfarbe wird über --hb-color bestimmt und kann vom Host
+   geerbt oder lokal überschrieben werden.
+   Beispiel:
+     {{hb-author-comment,--hb-color:#673a98,--hb-bg:#f0e7fc
+     {{hb-author-name Redaktion}}
+     Eigene Anmerkung zur Designentscheidung.
+     }}
+   Zusatzboxen können durch Änderung der lokalen Akzent- und Flächenfarbe
+   beliebig erweitert werden, ohne zusätzliche Autor-Farbklassen. */
+.page .hb-author-comment { display:block; margin:8px 0; padding:10px; border-left:4px solid var(--hb-color,#6a5789); background:var(--hb-bg,#f7f3ff); color:var(--hb-text,#222); font-size:9pt; }
+.page .hb-author-comment p { margin:3px 0; text-indent:0; }
+.page .hb-author-name { font:bold 9pt/1.2 sans-serif; color:var(--hb-color,#6a5789); display:block; margin-bottom:5px; }

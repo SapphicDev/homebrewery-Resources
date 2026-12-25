@@ -148,6 +148,8 @@
    Die folgenden Werte sind auch das Fallback ohne Farbklasse.
    Die alten Monster_Table_* usw. sind nur Kompatibilitäts-Aliase;
    neue Themes sollten die --sb-Variablen verwenden. */
+
+
 .page .monster.monster {
   --sb-base: #888888;
   --sb-pigment: color-mix(in srgb, var(--sb-base) 82%, #000);
